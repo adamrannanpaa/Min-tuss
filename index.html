@@ -380,7 +380,9 @@ $('#gear').addEventListener('click',()=>{
   r.addEventListener('pointerup',stop);r.addEventListener('pointerleave',stop);
 });
 // ---- start
-catchUp();render(true);
+catchUp();
+if(!S.boost1){S.boost1=1;const p=P();if(p.stage>0){p.sleep=false;p.st.energy=100;for(const k of ['food','joy','clean'])p.st[k]=Math.max(p.st[k],70)}save()}
+render(true);
 if(P().stage===0&&P().taps>=6)hatchDialog();
 setInterval(()=>{if(!visitor){catchUp();render()}},2000);
 setInterval(()=>{if(!visitor&&!$('#dlg').classList.contains('open'))grow()},60000);
