@@ -73,7 +73,7 @@ nav button.on{background:#ffe27a}
 button:focus-visible{outline:4px solid #ffe27a;outline-offset:2px}
 #dlg{position:fixed;inset:0;background:rgba(20,30,40,.55);display:none;align-items:center;justify-content:center;z-index:20;padding:16px}
 #dlg.open{display:flex}
-.card{background:var(--card);border-radius:28px;padding:20px;width:min(560px,100%);max-height:92dvh;overflow:auto;box-shadow:0 10px 0 rgba(0,0,0,.2)}
+.card{background:var(--card);border-radius:28px;padding:20px;width:min(680px,100%);max-height:92dvh;overflow:auto;box-shadow:0 10px 0 rgba(0,0,0,.2)}
 .card h2{margin:0 0 10px;font-size:30px;line-height:1.1}
 .card p{margin:6px 0 12px}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:10px}
@@ -131,7 +131,13 @@ input:focus{outline:none;border-color:var(--teal)}
 const $=s=>document.querySelector(s);
 const KEY='tussis-v1';
 const COLORS=['#ff8fb1','#7cc6ff','#9be37a','#ffd34d','#b99cff','#ff9f5a','#5fd4c4','#f2f2f2'];
-const HATS=[{n:'Ingen',c:0},{n:'Rosett',c:5},{n:'Keps',c:10},{n:'Blomma',c:15},{n:'Tomteluva',c:20},{n:'Glasögon',c:25},{n:'Krona',c:40}];
+const WEAR={
+ hat:{t:'Huvud',l:[{n:'Inget',c:0},{n:'Rosett',c:5},{n:'Keps',c:10},{n:'Blomma',c:15},{n:'Tomteluva',c:20},{n:'Glasögon',c:25},{n:'Krona',c:40},{n:'Toppluva',c:8},{n:'Trollhatt',c:30},{n:'Solhatt',c:12}]},
+ neck:{t:'Hals',l:[{n:'Inget',c:0},{n:'Halsduk',c:8},{n:'Fluga',c:6},{n:'Pärlor',c:12},{n:'Medalj',c:20},{n:'Haklapp',c:4}]},
+ back:{t:'Rygg',l:[{n:'Inget',c:0},{n:'Mantel',c:15},{n:'Vingar',c:25},{n:'Ryggsäck',c:10},{n:'Drakvingar',c:30}]},
+ feet:{t:'Fötter',l:[{n:'Inget',c:0},{n:'Stövlar',c:8},{n:'Gympaskor',c:12},{n:'Tofflor',c:6},{n:'Rullskridskor',c:25}]}
+};
+const SLOTS=['hat','neck','back','feet'];
 const FOODS=[{n:'Äpple',f:22,j:2,k:'apple'},{n:'Morot',f:18,j:0,k:'carrot',e:4},{n:'Kaka',f:10,j:12,k:'cookie'},{n:'Mjölk',f:12,j:4,k:'milk',e:2}];
 // ikoner
 const I={
@@ -152,12 +158,13 @@ const I={
  zzz:'<svg viewBox="0 0 40 40"><text x="6" y="34" font-size="26" font-weight="800" fill="#b9c4ff" font-family="sans-serif">Z</text><text x="22" y="18" font-size="16" font-weight="800" fill="#b9c4ff" font-family="sans-serif">z</text></svg>'
 };
 // ---- tillstånd
-const fresh=()=>({v:1,pet:null,stars:3,hats:[0],friends:[],last:Date.now(),sound:true});
+const fresh=()=>({v:1,pet:null,stars:3,owned:{hat:[0],neck:[0],back:[0],feet:[0]},friends:[],last:Date.now(),sound:true});
 let S;try{S=JSON.parse(localStorage.getItem(KEY))||fresh()}catch(e){S=fresh()}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 const clamp=v=>Math.max(0,Math.min(100,v));
 const newPet=()=>({name:'',color:0,hat:0,stage:0,care:0,taps:0,born:Date.now(),st:{food:80,joy:80,clean:90,energy:80},sleep:false,poops:[],poopT:0});
 if(!S.pet)S.pet=newPet();
+if(!S.owned){S.owned={hat:S.hats||[0],neck:[0],back:[0],feet:[0]};delete S.hats}
 const P=()=>S.pet;
 // ---- ljud
 let ac=null;
@@ -184,8 +191,34 @@ function catchUp(){
 // ---- tussen
 function fluff(cx,cy,r,n=16,a=.14){let d='';for(let i=0;i<=n;i++){const ang=i/n*Math.PI*2,x=cx+Math.cos(ang)*r,y=cy+Math.sin(ang)*r*.94;if(!i){d=`M${x} ${y}`;continue}const m=(i-.5)/n*Math.PI*2,R=r*(1+a);d+=` Q${cx+Math.cos(m)*R} ${cy+Math.sin(m)*R*.94} ${x} ${y}`}return d+'Z'}
 function shade(hex,amt){const n=parseInt(hex.slice(1),16);let r=n>>16,g=n>>8&255,b=n&255;const f=v=>Math.round(Math.max(0,Math.min(255,amt<0?v*(1+amt):v+(255-v)*amt)));return `rgb(${f(r)},${f(g)},${f(b)})`}
+function neckSVG(n){
+  switch(n){
+  case 1:return '<g><path d="M44 146Q100 172 156 146L158 162Q100 188 42 162Z" fill="#e8323c"/><path d="M48 152l8 10M64 158l6 11M136 158l-6 11M152 152l-8 10" stroke="#fff" stroke-width="4"/><path d="M128 162l6 34 14-4-6-32z" fill="#e8323c"/><path d="M131 186l14-4" stroke="#fff" stroke-width="4"/></g>';
+  case 2:return '<g transform="translate(100 152)"><path d="M0 0L-24-14V14ZM0 0L24-14V14Z" fill="#3d8bff" stroke="#2a6ad0" stroke-width="2"/><rect x="-6" y="-7" width="12" height="14" rx="4" fill="#2a6ad0"/><circle cx="-14" cy="-3" r="2.5" fill="#fff"/><circle cx="14" cy="3" r="2.5" fill="#fff"/></g>';
+  case 3:return '<g fill="#fff" stroke="#e6d6f0" stroke-width="1.5">'+[...Array(11)].map((_,i)=>{const a=Math.PI*(.12+.76*i/10);return `<circle cx="${100-Math.cos(a)*54}" cy="${138+Math.sin(a)*24}" r="6"/>`}).join('')+'</g>';
+  case 4:return '<g><path d="M80 140L100 160L120 140" stroke="#3d8bff" stroke-width="7" fill="none"/><circle cx="100" cy="166" r="13" fill="#ffd34d" stroke="#e0a800" stroke-width="3"/><path d="M100 158l3 6 6 1-4 4 1 6-6-3-6 3 1-6-4-4 6-1z" fill="#fff6c0"/></g>';
+  case 5:return '<g><path d="M66 142Q100 152 134 142L128 182Q100 192 72 182Z" fill="#fff" stroke="#9be37a" stroke-width="4"/><circle cx="90" cy="162" r="5" fill="#ff8fb1"/><circle cx="110" cy="170" r="5" fill="#7cc6ff"/><circle cx="104" cy="156" r="4" fill="#ffd34d"/></g>';
+  }return ''}
+function backSVG(b){
+  switch(b){
+  case 1:return '<path d="M52 92Q20 170 30 196L170 196Q180 170 148 92Z" fill="#c62f6b"/><path d="M52 92Q36 160 40 196" stroke="#ffd34d" stroke-width="5" fill="none"/><path d="M148 92Q164 160 160 196" stroke="#ffd34d" stroke-width="5" fill="none"/>';
+  case 2:return '<g opacity=".92"><path d="M44 110Q-6 40 10 110Q-8 160 46 138Z" fill="#ffb3e0" stroke="#e06ab0" stroke-width="3"/><path d="M156 110Q206 40 190 110Q208 160 154 138Z" fill="#ffb3e0" stroke="#e06ab0" stroke-width="3"/><circle cx="22" cy="96" r="7" fill="#fff"/><circle cx="178" cy="96" r="7" fill="#fff"/></g>';
+  case 3:return '<g><rect x="132" y="96" width="46" height="62" rx="14" fill="#ff8a2a"/><rect x="140" y="124" width="30" height="20" rx="6" fill="#ffb066"/><path d="M146 100q9-14 18 0" stroke="#c95f10" stroke-width="5" fill="none"/></g>';
+  case 4:return '<g><path d="M46 104L-4 50L8 86L-10 92L10 120L-2 134L48 132Z" fill="#4fae5a" stroke="#2f7a3a" stroke-width="3" stroke-linejoin="round"/><path d="M154 104L204 50L192 86L210 92L190 120L202 134L152 132Z" fill="#4fae5a" stroke="#2f7a3a" stroke-width="3" stroke-linejoin="round"/></g>';
+  }return ''}
+function feetSVG(f){
+  const two=g=>g(74)+g(126);
+  switch(f){
+  case 1:return two(x=>`<path d="M${x-20} 186V158h36v20q6 0 6 8z" fill="#ffd34d" stroke="#e0a800" stroke-width="3" stroke-linejoin="round"/><rect x="${x-22}" y="152" width="40" height="8" rx="4" fill="#ffe27a"/>`);
+  case 2:return two(x=>`<path d="M${x-22} 190q-2-18 14-20q12-2 20 8q12 2 12 12z" fill="#fff" stroke="#3d8bff" stroke-width="3"/><path d="M${x-22} 190h46" stroke="#3d8bff" stroke-width="5"/><path d="M${x-6} 174l6 4M${x} 172l6 4" stroke="#ff6b57" stroke-width="3"/>`);
+  case 3:return two(x=>`<ellipse cx="${x}" cy="184" rx="23" ry="12" fill="#b99cff"/><circle cx="${x}" cy="174" r="9" fill="#fff"/><circle cx="${x-3}" cy="173" r="1.6" fill="#333"/><circle cx="${x+3}" cy="173" r="1.6" fill="#333"/>`);
+  case 4:return two(x=>`<path d="M${x-20} 182V160h34v14q8 2 8 8z" fill="#ff6b8a" stroke="#d93a62" stroke-width="3" stroke-linejoin="round"/><rect x="${x-22}" y="182" width="44" height="5" rx="2" fill="#888"/><circle cx="${x-13}" cy="192" r="5" fill="#7cc6ff"/><circle cx="${x+13}" cy="192" r="5" fill="#7cc6ff"/>`);
+  }return ''}
 function hatSVG(h){
   switch(h){
+  case 7:return '<g><path d="M50 66Q52 14 100 14Q148 14 150 66Z" fill="#5fd4c4"/><path d="M50 66Q100 54 150 66V76Q100 64 50 76Z" fill="#2f7f86"/><path d="M64 40h72M58 54h84" stroke="#fff" stroke-width="5" opacity=".7"/><circle cx="100" cy="12" r="13" fill="#fff"/></g>';
+  case 8:return '<g><path d="M60 62L104 -30L140 62Z" fill="#4a3aa8"/><path d="M42 62Q100 48 158 62Q100 76 42 62Z" fill="#3a2c8a"/><path d="M96 10l3 7 7 1-5 5 1 7-6-3-6 3 1-7-5-5 7-1z" fill="#ffd34d"/><circle cx="118" cy="36" r="4" fill="#ffd34d"/></g>';
+  case 9:return '<g><ellipse cx="100" cy="58" rx="74" ry="16" fill="#f2cf7a" stroke="#d6aa4a" stroke-width="3"/><path d="M64 56Q64 18 100 18Q136 18 136 56Z" fill="#f2cf7a" stroke="#d6aa4a" stroke-width="3"/><path d="M64 48Q100 58 136 48" stroke="#ff6b8a" stroke-width="8" fill="none"/><circle cx="74" cy="46" r="7" fill="#ffd34d"/></g>';
   case 1:return '<g transform="translate(130 50)"><path d="M0 0L-22-14V14ZM0 0L22-14V14Z" fill="#ff4f7a"/><circle r="7" fill="#ff7fa0"/></g>';
   case 2:return '<g><path d="M52 58Q100 0 148 58Z" fill="#3d8bff"/><path d="M120 54q40-4 50 8q-30 4-52 2z" fill="#2a6ad0"/><circle cx="100" cy="30" r="5" fill="#ffd34d"/></g>';
   case 3:return '<g transform="translate(70 50)">'+[0,72,144,216,288].map(a=>`<ellipse rx="8" ry="14" transform="rotate(${a}) translate(0 -12)" fill="#ffe27a"/>`).join('')+'<circle r="8" fill="#ff8a2a"/></g>';
@@ -212,10 +245,10 @@ function petSVG(p,o={}){
   return `<svg viewBox="0 0 200 200"><defs><radialGradient id="${id}" cx=".38" cy=".3" r=".8"><stop offset="0" stop-color="${shade(c,.45)}"/><stop offset=".55" stop-color="${c}"/><stop offset="1" stop-color="${shade(c,-.22)}"/></radialGradient></defs>
   <ellipse cx="100" cy="190" rx="${66*sc}" ry="${10*sc}" fill="rgba(0,0,0,.2)"/>
   <g transform="translate(${100-100*sc} ${200-200*sc}) scale(${sc})"><g class="${o.anim||(sleep?'':'idle')}">
-  ${tail}${ears}<ellipse cx="74" cy="184" rx="20" ry="11" fill="${shade(c,-.25)}"/><ellipse cx="126" cy="184" rx="20" ry="11" fill="${shade(c,-.25)}"/>
+  ${backSVG(p.back|0)}${tail}${ears}<ellipse cx="74" cy="184" rx="20" ry="11" fill="${shade(c,-.25)}"/><ellipse cx="126" cy="184" rx="20" ry="11" fill="${shade(c,-.25)}"/>
   <path d="${fluff(100,116,70)}" fill="url(#${id})"/>${tuft}
-  <ellipse cx="100" cy="150" rx="40" ry="28" fill="${shade(c,.55)}" opacity=".7"/>
-  ${eyes}<ellipse cx="62" cy="126" rx="10" ry="6" fill="#ff7f9a" opacity=".55"/><ellipse cx="138" cy="126" rx="10" ry="6" fill="#ff7f9a" opacity=".55"/>${mouth}${dirt}${hatSVG(p.hat)}
+  <ellipse cx="100" cy="150" rx="40" ry="28" fill="${shade(c,.55)}" opacity=".7"/>${feetSVG(p.feet|0)}
+  ${eyes}<ellipse cx="62" cy="126" rx="10" ry="6" fill="#ff7f9a" opacity=".55"/><ellipse cx="138" cy="126" rx="10" ry="6" fill="#ff7f9a" opacity=".55"/>${mouth}${dirt}${neckSVG(p.neck|0)}${hatSVG(p.hat|0)}
   </g></g></svg>`;
 }
 // ---- humör
@@ -225,7 +258,7 @@ let petT=0,anim='',eating=false,lastKey='',visitor=null;
 function render(force){
   const p=P(),room=$('#room');
   room.classList.toggle('sleep',p.sleep);
-  const key=[p.stage,p.color,p.hat,p.taps,mood(),p.sleep,eating,anim,p.st.clean<40].join();
+  const key=[p.stage,p.color,p.hat,p.neck,p.back,p.feet,p.taps,mood(),p.sleep,eating,anim,p.st.clean<40].join();
   if(force||key!==lastKey){lastKey=key;$('#stage').innerHTML=petSVG(p,{mood:mood(),sleep:p.sleep,eat:eating,anim,clean:p.st.clean})}
   $('#name').textContent=p.stage===0?'Ett ägg!':p.name;
   const M=[['food','apple'],['joy','heart'],['clean','drop'],['energy','sun']];
@@ -266,7 +299,7 @@ $('#stage').addEventListener('click',()=>{const p=P();
 });
 $('#poops').addEventListener('click',e=>{const el=e.target.closest('.poop');if(!el)return;const p=P();p.poops.splice(+el.dataset.i,1);p.st.clean=clamp(p.st.clean+8);beep(900,.08);floatFx(I.drop,parseFloat(el.style.left),70);care();save();render()});
 // ---- knappar
-const ACTS=[['feed','apple','Mata'],['play','ball','Leka'],['wash','drop','Tvätta'],['sleep','moon','Sova'],['wear','hat','Hattar'],['friends','friends','Kompisar']];
+const ACTS=[['feed','apple','Mata'],['play','ball','Leka'],['wash','drop','Tvätta'],['sleep','moon','Sova'],['wear','hat','Kläder'],['friends','friends','Kompisar']];
 $('#nav').innerHTML=ACTS.map(([a,ic,t])=>`<button data-a="${a}">${I[ic]}${t}</button>`).join('');
 $('#gear').innerHTML=I.gear;
 $('#nav').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const a=b.dataset.a,p=P();
@@ -284,12 +317,13 @@ function feed(){
 }
 function wash(){const p=P();let n=0;const iv=setInterval(()=>{floatFx(I.drop,30+Math.random()*40,40+Math.random()*30);beep(1000+Math.random()*600,.05);if(++n>9){clearInterval(iv);p.poops=[];p.st.clean=100;care();save();play('jump',1000);tune([700,900,1100])}},160)}
 function wear(){
-  const p=P();
-  const draw=()=>modal(`<h2>Hattar</h2><p>Köp hattar för stjärnor. Stjärnor får du när du leker. Du har ${S.stars} stjärnor.</p><div class="grid">${HATS.map((h,i)=>{const own=S.hats.includes(i);return `<button class="opt${p.hat===i?' sel':''}" data-h="${i}" ${!own&&S.stars<h.c?'disabled':''}><svg viewBox="40 0 120 125">${i?hatSVG(i):'<path d="M60 70h80" stroke="#ccc" stroke-width="6" stroke-linecap="round"/>'}</svg>${h.n}${own?'':`<small>${I.star}${h.c}</small>`}</button>`}).join('')}</div><div class="row"><button class="big" data-close>Klar</button></div>`);
+  const p=P();let tab='hat';
+  const draw=()=>{const W=WEAR[tab];modal(`<h2>Kläder</h2><div style="display:flex;gap:12px;align-items:center"><div style="width:130px;flex:none">${petSVG(p,{mood:'happy',anim:' '})}</div><p>Köp kläder för stjärnor. Stjärnor får du när du leker och när kompisar hälsar på. Du har <b>${S.stars}</b> stjärnor.</p></div><div class="row" style="margin:4px 0 12px">${SLOTS.map(k=>`<button class="big${k===tab?'':' alt'}" data-t="${k}" style="padding:10px 16px;font-size:19px;min-height:48px">${WEAR[k].t}</button>`).join('')}</div><div class="grid">${W.l.map((h,i)=>{const own=S.owned[tab].includes(i);const demo={stage:3,color:p.color,hat:0,neck:0,back:0,feet:0};demo[tab]=i;return `<button class="opt${(p[tab]|0)===i?' sel':''}" data-h="${i}" ${!own&&S.stars<h.c?'disabled':''}><span style="width:92px">${i?petSVG(demo,{anim:' '}):'<svg viewBox="0 0 40 40"><path d="M10 20h20" stroke="#ccc" stroke-width="4" stroke-linecap="round"/></svg>'}</span>${h.n}${own?'':`<small>${I.star}${h.c}</small>`}</button>`}).join('')}</div><div class="row"><button class="big" data-close>Klar</button></div>`)};
   draw();
-  $('#card').onclick=e=>{const o=e.target.closest('[data-h]');if(!o||o.disabled)return;const i=+o.dataset.h;
-    if(!S.hats.includes(i)){if(S.stars<HATS[i].c)return;S.stars-=HATS[i].c;S.hats.push(i);tune([600,800,1000])}else beep(700);
-    p.hat=i;save();render();draw()};
+  $('#card').onclick=e=>{const t=e.target.closest('[data-t]');if(t){tab=t.dataset.t;beep(600);draw();return}
+    const o=e.target.closest('[data-h]');if(!o||o.disabled)return;const i=+o.dataset.h,own=S.owned[tab];
+    if(!own.includes(i)){if(S.stars<WEAR[tab].l[i].c)return;S.stars-=WEAR[tab].l[i].c;own.push(i);tune([600,800,1000])}else beep(700);
+    p[tab]=i;save();render();draw()};
 }
 // ---- lek: fånga stjärnor
 function playGame(){
@@ -304,13 +338,13 @@ function playGame(){
     $('#card').onclick=e=>{if(e.target.id==='again'){$('#card').onclick=null;close();playGame()}}}},1000);
 }
 // ---- kompisar: kod = färg + hatt + storlek + namn
-const myCode=()=>{const p=P();return `${p.color+1}${p.hat}${p.stage} ${p.name}`};
-function parseCode(t){const m=t.trim().toUpperCase().match(/^([1-8])([0-6])([1-3])\s*([A-ZÅÄÖÉÜ0-9 -]{1,12})$/);if(!m)return null;return {color:+m[1]-1,hat:+m[2],stage:+m[3],name:m[4].trim()}}
+const myCode=()=>{const p=P();return `${p.color+1}${p.hat|0}${p.stage}${p.neck|0}${p.back|0}${p.feet|0} ${p.name}`};
+function parseCode(t){const m=t.trim().toUpperCase().match(/^([1-8])([0-9])([1-3])(?:([0-5])([0-4])([0-4]))?\s+([A-ZÅÄÖÉÜ0-9 -]{1,12})$/);if(!m)return null;return {color:+m[1]-1,hat:+m[2],stage:+m[3],neck:+(m[4]||0),back:+(m[5]||0),feet:+(m[6]||0),name:m[7].trim()}}
 function friends(){
-  const draw=(err='',val='')=>modal(`<h2>Kompisar</h2><p>Din tuss kod. Visa den för en kompis:</p><div class="code">${esc(myCode())}</div><p style="margin-top:16px">Skriv kompisens kod för att bjuda hem den:</p><input type="text" id="fc" maxlength="20" autocomplete="off" placeholder="t.ex. 312 SIXTEN" value="${esc(val)}"><p style="color:#c23b2a;font-weight:700;min-height:1.3em;margin:6px 0">${err}</p><div class="row"><button class="big" id="inv">Bjud in!</button><button class="big alt" data-close>Stäng</button></div>${S.friends.length?`<p style="margin-top:18px">Bjud in igen:</p><div class="grid">${S.friends.map((f,i)=>`<button class="opt" data-fr="${i}"><span style="width:70px">${petSVG(f,{mood:'happy',anim:' '})}</span>${esc(f.name)}</button>`).join('')}</div>`:''}`);
+  const draw=(err='',val='')=>modal(`<h2>Kompisar</h2><p>Din tuss kod. Visa den för en kompis:</p><div class="code">${esc(myCode())}</div><p style="margin-top:16px">Skriv kompisens kod för att bjuda hem den:</p><input type="text" id="fc" maxlength="20" autocomplete="off" placeholder="t.ex. 312000 SIXTEN" value="${esc(val)}"><p style="color:#c23b2a;font-weight:700;min-height:1.3em;margin:6px 0">${err}</p><div class="row"><button class="big" id="inv">Bjud in!</button><button class="big alt" data-close>Stäng</button></div>${S.friends.length?`<p style="margin-top:18px">Bjud in igen:</p><div class="grid">${S.friends.map((f,i)=>`<button class="opt" data-fr="${i}"><span style="width:70px">${petSVG(f,{mood:'happy',anim:' '})}</span>${esc(f.name)}</button>`).join('')}</div>`:''}`);
   draw();
   $('#card').onclick=e=>{
-    if(e.target.id==='inv'){const f=parseCode($('#fc').value);if(!f){beep(200,.2,'square',.06);draw('Koden ser inte rätt ut. Den börjar med tre siffror.',$('#fc').value);return}
+    if(e.target.id==='inv'){const f=parseCode($('#fc').value);if(!f){beep(200,.2,'square',.06);draw('Koden ser inte rätt ut. Den börjar med sex siffror.',$('#fc').value);return}
       const i=S.friends.findIndex(x=>x.name===f.name);if(i>=0)S.friends[i]={...S.friends[i],...f};else S.friends.push({...f,seen:0});visit(S.friends[i>=0?i:S.friends.length-1])}
     const o=e.target.closest('[data-fr]');if(o)visit(S.friends[+o.dataset.fr]);
   };
