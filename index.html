@@ -567,6 +567,7 @@ ensureRoom();applyRoom();$('#mus').innerHTML=S.music?I.note:I.noteoff;
 if(!S.album.length&&P().stage>0)snap('Första bilden',true);
 setInterval(checkDaily,3000);setInterval(dreamStar,15000);
 catchUp();
+if(!S.boost2){S.boost2=1;S.boost1=1;const p=P();if(p.stage>0){p.sleep=false;p.st.energy=100}save()}
 if(!S.boost1){S.boost1=1;const p=P();if(p.stage>0){p.sleep=false;p.st.energy=100;for(const k of ['food','joy','clean'])p.st[k]=Math.max(p.st[k],70)}save()}
 render(true);checkDaily();
 if(P().stage===0&&P().taps>=6)hatchDialog();
