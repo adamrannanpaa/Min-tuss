@@ -513,7 +513,7 @@ function playMenu(){const p=P();
   $('#card').onclick=e=>{const o=e.target.closest('[data-g]');if(!o)return;const g=o.dataset.g;$('#card').onclick=null;close();
     if(!p.sleep&&p.st.energy<12&&g!=='mem'){play('shake',800);bubbleSay(I.moon+'Jag är för trött. Prova Memory!');return}
     ({stars:playGame,mem:memoryGame,jump:jumpGame})[g]()}}
-function reward(n,name,again){const p=P();S.stars+=n;if(!p.sleep){p.st.joy=clamp(p.st.joy+Math.min(35,8+n*3));if(again!==memoryGame){p.st.energy=clamp(p.st.energy-4);p.st.food=clamp(p.st.food-4)}care(2)}save();render();tune([523,659,784,1047]);
+function reward(n,name,again){const p=P();S.stars+=n;if(!p.sleep){p.st.joy=clamp(p.st.joy+Math.min(35,8+n*3));if(again!==memoryGame){p.st.energy=clamp(p.st.energy-2);p.st.food=clamp(p.st.food-3)}care(2)}save();render();tune([523,659,784,1047]);
   modal(`<h2>Bra jobbat!</h2><p style="display:flex;align-items:center;gap:8px;font-size:28px;font-weight:800"><span style="width:48px">${I.star}</span>${name} gav ${n} stjärnor!</p><div style="width:180px;margin:auto">${petSVG(p,{mood:p.sleep?'ok':'happy',sleep:p.sleep,anim:p.sleep?' ':'jump'})}</div><div class="row"><button class="big" data-close>Okej!</button><button class="big alt" id="again">Igen!</button></div>`);
   $('#card').onclick=e=>{if(e.target.id==='again'){$('#card').onclick=null;close();again()}}}
 function memoryGame(){const ks=['apple','carrot','cookie','milk','ball','star'];const cards=[...ks,...ks].sort(()=>Math.random()-.5),st=cards.map(()=>0);let open=[],miss=0,lock=false;
