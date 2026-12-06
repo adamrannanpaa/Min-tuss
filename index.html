@@ -281,7 +281,7 @@ function render(force){
 function play(a,ms=1000){anim=a;render();clearTimeout(play.t);play.t=setTimeout(()=>{anim='';render()},ms)}
 function floatFx(html,x=50,y=45){const d=document.createElement('div');d.className='float';d.innerHTML=html;d.style.left=`calc(${x}% - 22px)`;d.style.top=y+'%';$('#fx').appendChild(d);setTimeout(()=>d.remove(),1500)}
 function hearts(n=3){for(let i=0;i<n;i++)setTimeout(()=>floatFx(I.heart,40+Math.random()*20,35+Math.random()*15),i*180)}
-const GROW=[null,null,{care:30,days:1},{care:120,days:3}];
+const GROW=[null,null,{care:40,days:3},{care:120,days:6}];
 function grow(){const p=P();if(p.stage<1||p.stage>=3)return;const g=GROW[p.stage+1],days=(Date.now()-(p.hatched||p.born))/864e5;
   if(p.care>=g.care&&days>=g.days){p.stage++;const ns=p.stage;save();setTimeout(()=>{tune([523,659,784,1047]);modal(`<h2>${esc(p.name)} har vuxit!</h2><div style="width:220px;margin:auto">${petSVG(p,{mood:'happy'})}</div><p>${ns===2?'Nu är den inte en bebis längre. Den har fått öron och små armar!':'Nu är den stor! Den har fått spetsiga öron, en svans och ännu mer fluff.'}</p><div class="row"><button class="big" data-close>Hurra!</button></div>`)},900)}}
 function care(n=1){P().care+=n;grow()}
@@ -371,7 +371,7 @@ function visit(f){
 // ---- inställningar
 $('#gear').addEventListener('click',()=>{
   const p=P();
-  modal(`<h2>Inställningar</h2><p>Byt namn:</p><input type="text" id="rn" maxlength="12" value="${esc(p.name)}"><div class="row"><button class="big" id="svn">Spara namn</button><button class="big alt" id="snd">Ljud: ${S.sound?'på':'av'}</button></div><p style="margin-top:18px">För vuxna: håll inne knappen i 3 sekunder för att börja om med ett nytt ägg.</p><div class="row"><button class="big alt hold" id="rst"><i></i>Börja om</button><button class="big" data-close>Stäng</button></div><p style="font-size:15px;opacity:.7;margin-top:14px">${esc(p.name)} är ${Math.floor((Date.now()-p.born)/864e5)} dagar gammal och har fått omsorg ${p.care} gånger.${p.stage<3?` Nästa steg: minst ${GROW[p.stage+1].care} omsorger och ${GROW[p.stage+1].days} ${GROW[p.stage+1].days>1?'dagar':'dag'} gammal.`:''}</p>`);
+  modal(`<h2>Inställningar</h2><p>Byt namn:</p><input type="text" id="rn" maxlength="12" value="${esc(p.name)}"><div class="row"><button class="big" id="svn">Spara namn</button><button class="big alt" id="snd">Ljud: ${S.sound?'på':'av'}</button></div><p style="margin-top:18px">För vuxna: håll inne knappen i 3 sekunder för att börja om med ett nytt ägg.</p><div class="row"><button class="big alt hold" id="rst"><i></i>Börja om</button><button class="big" data-close>Stäng</button></div><p style="font-size:15px;opacity:.7;margin-top:14px">${esc(p.name)} är ${Math.floor((Date.now()-p.born)/864e5)} dagar gammal och har fått omsorg ${p.care} gånger.${p.stage<3?` Nästa steg: minst ${GROW[p.stage+1].care} omsorger och ${GROW[p.stage+1].days} dagar gammal.`:''}</p>`);
   $('#card').onclick=e=>{if(e.target.id==='svn'){const v=$('#rn').value.trim().toUpperCase().replace(/[^A-ZÅÄÖÉÜ0-9 -]/g,'');if(v){p.name=v;save();render();close()}}
     if(e.target.id==='snd'){S.sound=!S.sound;save();e.target.textContent='Ljud: '+(S.sound?'på':'av')}};
   const r=$('#rst'),bar=r.querySelector('i');let t;
