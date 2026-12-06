@@ -381,7 +381,7 @@ if(P().stage===0&&P().taps>=6)hatchDialog();
 setInterval(()=>{if(!visitor){catchUp();render()}},2000);
 setInterval(save,10000);
 document.addEventListener('visibilitychange',()=>{if(document.hidden)save();else{catchUp();render()}});
-if('serviceWorker' in navigator&&location.protocol==='https:'){navigator.serviceWorker.register('sw.js').catch(()=>{})}
+if('serviceWorker' in navigator&&location.protocol==='https:'){const had=!!navigator.serviceWorker.controller;navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>r.update()).catch(()=>{});navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had){save();location.reload()}})}
 }
 </script>
 </body>
