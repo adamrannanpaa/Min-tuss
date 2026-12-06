@@ -65,7 +65,7 @@ header{display:flex;align-items:center;gap:10px;padding:10px 12px;color:#fff}
 .shake{animation:shake .5s 2;transform-origin:100px 190px}
 @keyframes shake{25%{transform:rotate(-7deg)}75%{transform:rotate(7deg)}}
 .wobble{animation:shake .35s 1;transform-origin:100px 190px}
-nav{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;padding:10px}
+nav{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px;padding:10px}
 nav button{border:0;border-radius:20px;background:var(--card);color:var(--ink);font-family:inherit;font-size:18px;font-weight:700;line-height:1.1;padding:8px 2px;min-height:84px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;box-shadow:0 5px 0 rgba(0,0,0,.2);cursor:pointer}
 nav button:active{transform:translateY(3px);box-shadow:0 2px 0 rgba(0,0,0,.2)}
 nav button svg{width:44px;height:44px}
@@ -99,7 +99,31 @@ input:focus{outline:none;border-color:var(--teal)}
 @keyframes fall{from{transform:translateY(-80px) rotate(0)}to{transform:translateY(var(--d)) rotate(200deg)}}
 .hold{position:relative;overflow:hidden}
 .hold i{position:absolute;left:0;top:0;bottom:0;width:0;background:rgba(255,107,87,.35)}
-@media (max-width:700px){nav button{font-size:15px;min-height:72px}nav button svg{width:36px;height:36px}#meters{grid-template-columns:repeat(2,minmax(0,1fr))}.m svg{width:22px;height:22px}header{flex-wrap:wrap}#name{max-width:none;order:-1}}
+#room[data-pat=stripes]::before{background:repeating-linear-gradient(90deg,var(--wall2) 0 22px,transparent 22px 56px);opacity:.6}
+#room[data-pat=checks]::before{background:repeating-conic-gradient(var(--wall2) 0 25%,transparent 0 50%) 0 0/64px 64px;opacity:.45}
+#room[data-pat=big]::before{background:radial-gradient(circle at 30px 30px,var(--wall2) 13px,transparent 14px) 0 0/90px 90px;opacity:.8}
+#room[data-fpat=checks]::after{background:repeating-conic-gradient(rgba(255,255,255,.2) 0 25%,transparent 0 50%) 0 0/80px 80px}
+#room[data-fpat=grass]::after{background:repeating-linear-gradient(100deg,transparent 0 14px,rgba(0,80,0,.08) 14px 17px)}
+#room.gaming #stage,#room.gaming #bubble,#room.gaming #poops,#room.gaming #giftbox{visibility:hidden}
+#furn{position:absolute;inset:0;z-index:2;pointer-events:none}
+#furn>div{position:absolute}
+#furn svg{width:100%;height:auto;display:block;overflow:visible}
+#giftbox{position:absolute;left:14%;bottom:9%;width:min(110px,16%);z-index:4;cursor:pointer;display:none;animation:jump 1.2s ease-out infinite;transform-origin:50% 100%}
+#giftbox svg{width:100%;height:auto;display:block}
+.mem{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;max-width:460px;margin:0 auto}
+.mc{aspect-ratio:1;border:0;border-radius:16px;background:var(--teal) radial-gradient(circle,#ffffff33 3px,transparent 4px) 0 0/18px 18px;display:grid;place-items:center;cursor:pointer;box-shadow:0 4px 0 #1d575c;padding:0}
+.mc.up{background:#fff;box-shadow:0 4px 0 #d8c6b5}
+.mc.found{background:#e3f4f2;box-shadow:none;opacity:.7}
+.mc svg{width:70%;height:70%}
+.gobj{position:absolute;left:0;top:0;will-change:transform}
+.gobj svg{width:100%;height:100%;display:block;overflow:visible}
+.photos{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:16px;margin:8px 0}
+.photo{background:#fff;padding:8px 8px 6px;border-radius:6px;box-shadow:0 3px 8px rgba(0,0,0,.18);text-align:center;font-size:15px;font-weight:700;line-height:1.2}
+.photo .pic{background:linear-gradient(var(--wall) 0 62%,var(--floor) 62%);aspect-ratio:1;border-radius:4px;padding:6px}
+.photo small{display:block;font-weight:500;opacity:.7}
+#flash{position:fixed;inset:0;background:#fff;opacity:0;pointer-events:none;z-index:30;transition:opacity .4s}
+.gcode{font-size:48px;font-weight:800;letter-spacing:.12em;background:#fff;border-radius:18px;padding:6px 16px;text-align:center;color:var(--coral)}
+@media (max-width:700px){nav{grid-template-columns:repeat(4,minmax(0,1fr))}nav button{font-size:15px;min-height:72px}nav button svg{width:36px;height:36px}#meters{grid-template-columns:repeat(2,minmax(0,1fr))}.m svg{width:22px;height:22px}header{flex-wrap:wrap}#name{max-width:none;order:-1}}
 @media (prefers-reduced-motion:reduce){.idle,.jump,.shake,.wobble{animation:none}}
 </style>
 </head>
@@ -109,15 +133,18 @@ input:focus{outline:none;border-color:var(--teal)}
     <div id="name">Min Tuss</div>
     <div id="meters"></div>
     <div id="stars"></div>
+    <button class="icon-btn" id="mus" aria-label="Musik"></button>
     <button class="icon-btn" id="gear" aria-label="Inställningar"></button>
   </header>
   <div id="room">
     <div id="win"><div id="sun"></div></div>
     <div id="shelf"><b style="left:8%;height:34px;background:#5fb3a8"></b><b style="left:36%;height:26px;background:#ff8f6b"></b><b style="left:64%;height:40px;background:#ffd34d"></b></div>
     <div id="rug"></div>
+    <div id="furn"></div>
     <div id="friend"></div>
     <div id="stage"></div>
     <div id="poops"></div>
+    <div id="giftbox" role="button" aria-label="Dagens present"></div>
     <div id="bubble"></div>
     <div id="night"></div>
     <div id="game"><div id="gtime"></div></div>
@@ -126,13 +153,14 @@ input:focus{outline:none;border-color:var(--teal)}
   <nav id="nav"></nav>
 </div>
 <div id="dlg"><div class="card" id="card"></div></div>
+<div id="flash"></div>
 <script>
 {
 const $=s=>document.querySelector(s);
 const KEY='tussis-v1';
 const COLORS=['#ff8fb1','#7cc6ff','#9be37a','#ffd34d','#b99cff','#ff9f5a','#5fd4c4','#f2f2f2'];
 const WEAR={
- hat:{t:'Huvud',l:[{n:'Inget',c:0},{n:'Rosett',c:5},{n:'Keps',c:10},{n:'Blomma',c:15},{n:'Tomteluva',c:20},{n:'Glasögon',c:25},{n:'Krona',c:40},{n:'Toppluva',c:8},{n:'Trollhatt',c:30},{n:'Solhatt',c:12}]},
+ hat:{t:'Huvud',l:[{n:'Inget',c:0},{n:'Rosett',c:5},{n:'Keps',c:10},{n:'Blomma',c:15},{n:'Tomteluva',c:20},{n:'Glasögon',c:25},{n:'Krona',c:40},{n:'Toppluva',c:8},{n:'Trollhatt',c:30},{n:'Solhatt',c:12},{n:'Renhorn',c:6,s:'jul'},{n:'Häxhatt',c:6,s:'halloween'},{n:'Blomkrans',c:6,s:'sommar'},{n:'Kycklinghatt',c:6,s:'pask'}]},
  neck:{t:'Hals',l:[{n:'Inget',c:0},{n:'Halsduk',c:8},{n:'Fluga',c:6},{n:'Pärlor',c:12},{n:'Medalj',c:20},{n:'Haklapp',c:4}]},
  back:{t:'Rygg',l:[{n:'Inget',c:0},{n:'Mantel',c:15},{n:'Vingar',c:25},{n:'Ryggsäck',c:10},{n:'Drakvingar',c:30}]},
  feet:{t:'Fötter',l:[{n:'Inget',c:0},{n:'Stövlar',c:8},{n:'Gympaskor',c:12},{n:'Tofflor',c:6},{n:'Rullskridskor',c:25}]}
@@ -157,6 +185,12 @@ const I={
  poop:'<svg viewBox="0 0 40 40"><path d="M8 34c-4 0-4-7 1-7-3-4 2-8 6-6-1-5 5-9 8-6 3 0 5 3 3 6 5-1 8 4 4 6 5 0 5 7 0 7z" fill="#8a5a3a"/><circle cx="16" cy="29" r="2" fill="#fff"/><circle cx="25" cy="29" r="2" fill="#fff"/><circle cx="16" cy="29" r="1" fill="#222"/><circle cx="25" cy="29" r="1" fill="#222"/></svg>',
  zzz:'<svg viewBox="0 0 40 40"><text x="6" y="34" font-size="26" font-weight="800" fill="#b9c4ff" font-family="sans-serif">Z</text><text x="22" y="18" font-size="16" font-weight="800" fill="#b9c4ff" font-family="sans-serif">z</text></svg>'
 };
+I.camera='<svg viewBox="0 0 40 40"><rect x="4" y="12" width="32" height="22" rx="5" fill="#5f6b7a"/><rect x="13" y="7" width="14" height="7" rx="2" fill="#5f6b7a"/><circle cx="20" cy="23" r="7" fill="#bfe8ff" stroke="#fff" stroke-width="3"/><circle cx="31" cy="17" r="2" fill="#ffd34d"/></svg>';
+I.note='<svg viewBox="0 0 40 40"><path d="M14 30V8l18-4v22" stroke="#fff" stroke-width="4" fill="none"/><circle cx="10" cy="30" r="5" fill="#fff"/><circle cx="28" cy="26" r="5" fill="#fff"/></svg>';
+I.noteoff='<svg viewBox="0 0 40 40" opacity=".55"><path d="M14 30V8l18-4v22" stroke="#fff" stroke-width="4" fill="none"/><circle cx="10" cy="30" r="5" fill="#fff"/><circle cx="28" cy="26" r="5" fill="#fff"/><path d="M5 5l30 30" stroke="#ff6b57" stroke-width="4"/></svg>';
+I.sing='<svg viewBox="0 0 40 40"><path d="M14 30V8l18-4v22" stroke="#b99cff" stroke-width="4" fill="none"/><circle cx="10" cy="30" r="5" fill="#b99cff"/><circle cx="28" cy="26" r="5" fill="#b99cff"/></svg>';
+I.blanket='<svg viewBox="0 0 40 40"><path d="M4 16q16-8 32 0v18H4z" fill="#7cc6ff"/><path d="M4 22h32M4 28h32" stroke="#fff" stroke-width="2.5" opacity=".7"/><ellipse cx="12" cy="13" rx="8" ry="5" fill="#fff" stroke="#ddd"/></svg>';
+I.shop='<svg viewBox="0 0 40 40"><path d="M6 30h28c0-4-3-6-6-6l-2-14c-1-4-11-4-12 0l-2 14c-3 0-6 2-6 6z" fill="#b99cff"/><rect x="11" y="21" width="18" height="4" fill="#ff6b8a"/><path d="M28 8l2 4 4 .5-3 3 1 4-4-2-4 2 1-4-3-3 4-.5z" fill="#ffd34d"/></svg>';
 // ---- tillstånd
 const fresh=()=>({v:1,pet:null,stars:3,owned:{hat:[0],neck:[0],back:[0],feet:[0]},friends:[],last:Date.now(),sound:true});
 let S;try{S=JSON.parse(localStorage.getItem(KEY))||fresh()}catch(e){S=fresh()}
@@ -216,6 +250,10 @@ function feetSVG(f){
   }return ''}
 function hatSVG(h){
   switch(h){
+  case 10:return '<g stroke="#8a5a3a" stroke-width="7" stroke-linecap="round" fill="none"><path d="M70 58L58 12M62 32L44 22M66 44L50 42"/><path d="M130 58L142 12M138 32L156 22M134 44L150 42"/></g>';
+  case 11:return '<g><path d="M62 60L112 -26L140 60Z" fill="#2b2240"/><path d="M36 60Q100 46 164 60Q100 74 36 60Z" fill="#2b2240"/><rect x="72" y="46" width="62" height="10" fill="#ff8a2a"/></g>';
+  case 12:return '<g>'+[[52,64,'#ff8fb1'],[64,48,'#ffd34d'],[80,38,'#b99cff'],[100,34,'#ff6b57'],[120,38,'#7cc6ff'],[136,48,'#ffd34d'],[148,64,'#ff8fb1']].map(([x,y,c])=>`<g transform="translate(${x} ${y})">${[0,72,144,216,288].map(a=>`<ellipse rx="5" ry="8" transform="rotate(${a}) translate(0 -7)" fill="${c}"/>`).join('')}<circle r="5" fill="#fff6a0"/></g>`).join('')+'<path d="M50 70Q100 26 150 70" stroke="#4fae5a" stroke-width="4" fill="none"/></g>';
+  case 13:return '<g><path d="M76 54Q76 30 100 18Q124 30 124 54L116 48L108 56L100 46L92 56L84 48Z" fill="#fff6e6" stroke="#e6cfae" stroke-width="2"/><circle cx="100" cy="22" r="18" fill="#ffe14a"/><circle cx="94" cy="18" r="3" fill="#333"/><circle cx="106" cy="18" r="3" fill="#333"/><path d="M96 25l4 5 4-5z" fill="#ff8a2a"/><path d="M84 16q-8-6-6 4M116 16q8-6 6 4" stroke="#ffe14a" stroke-width="5" fill="none" stroke-linecap="round"/></g>';
   case 7:return '<g><path d="M50 66Q52 14 100 14Q148 14 150 66Z" fill="#5fd4c4"/><path d="M50 66Q100 54 150 66V76Q100 64 50 76Z" fill="#2f7f86"/><path d="M64 40h72M58 54h84" stroke="#fff" stroke-width="5" opacity=".7"/><circle cx="100" cy="12" r="13" fill="#fff"/></g>';
   case 8:return '<g><path d="M60 62L104 -30L140 62Z" fill="#4a3aa8"/><path d="M42 62Q100 48 158 62Q100 76 42 62Z" fill="#3a2c8a"/><path d="M96 10l3 7 7 1-5 5 1 7-6-3-6 3 1-7-5-5 7-1z" fill="#ffd34d"/><circle cx="118" cy="36" r="4" fill="#ffd34d"/></g>';
   case 9:return '<g><ellipse cx="100" cy="58" rx="74" ry="16" fill="#f2cf7a" stroke="#d6aa4a" stroke-width="3"/><path d="M64 56Q64 18 100 18Q136 18 136 56Z" fill="#f2cf7a" stroke="#d6aa4a" stroke-width="3"/><path d="M64 48Q100 58 136 48" stroke="#ff6b8a" stroke-width="8" fill="none"/><circle cx="74" cy="46" r="7" fill="#ffd34d"/></g>';
@@ -253,7 +291,7 @@ function petSVG(p,o={}){
   ${backSVG(p.back|0)}${tail}${arms}${ears}<ellipse cx="74" cy="184" rx="20" ry="11" fill="${shade(c,-.25)}"/><ellipse cx="126" cy="184" rx="20" ry="11" fill="${shade(c,-.25)}"/>
   <path d="${p.stage===3?fluff(100,116,72,22,.2):fluff(100,116,70)}" fill="url(#${id})"/>${tuft}
   <ellipse cx="100" cy="150" rx="40" ry="28" fill="${shade(c,.55)}" opacity=".7"/>${feetSVG(p.feet|0)}
-  ${eyes}<ellipse cx="62" cy="126" rx="10" ry="6" fill="${mood==='angry'?'#ff3b3b':'#ff7f9a'}" opacity="${mood==='angry'?.75:.55}"/><ellipse cx="138" cy="126" rx="10" ry="6" fill="${mood==='angry'?'#ff3b3b':'#ff7f9a'}" opacity="${mood==='angry'?.75:.55}"/>${mouth}${dirt}${neckSVG(p.neck|0)}${hatSVG(p.hat|0)}
+  ${eyes}<ellipse cx="62" cy="126" rx="10" ry="6" fill="${mood==='angry'?'#ff3b3b':'#ff7f9a'}" opacity="${mood==='angry'?.75:.55}"/><ellipse cx="138" cy="126" rx="10" ry="6" fill="${mood==='angry'?'#ff3b3b':'#ff7f9a'}" opacity="${mood==='angry'?.75:.55}"/>${mouth}${dirt}${neckSVG(p.neck|0)}${hatSVG(p.hat|0)}${o.blanket?`<path d="M22 146Q100 118 178 146L182 198H18Z" fill="#7cc6ff"/><path d="M20 166Q100 140 180 166M19 182Q100 158 181 182" stroke="#fff" stroke-width="5" fill="none" opacity=".6"/><path d="M22 146Q100 118 178 146" stroke="#fff" stroke-width="8" fill="none"/>`:''}
   </g></g></svg>`;
 }
 // ---- humör
@@ -263,8 +301,8 @@ let petT=0,anim='',eating=false,lastKey='',visitor=null;
 function render(force){
   const p=P(),room=$('#room');
   room.classList.toggle('sleep',p.sleep);
-  const key=[p.stage,p.color,p.hat,p.neck,p.back,p.feet,p.taps,mood(),p.sleep,eating,anim,p.st.clean<40].join();
-  if(force||key!==lastKey){lastKey=key;$('#stage').innerHTML=petSVG(p,{mood:mood(),sleep:p.sleep,eat:eating,anim,clean:p.st.clean})}
+  const key=[p.sleep&&p.tucked,p.stage,p.color,p.hat,p.neck,p.back,p.feet,p.taps,mood(),p.sleep,eating,anim,p.st.clean<40].join();
+  if(force||key!==lastKey){lastKey=key;$('#stage').innerHTML=petSVG(p,{mood:mood(),sleep:p.sleep,eat:eating,anim,clean:p.st.clean,blanket:p.sleep&&p.tucked})}
   $('#name').textContent=p.stage===0?'Ett ägg!':p.name;
   const M=[['food','apple'],['joy','heart'],['clean','drop'],['energy','sun']];
   $('#meters').innerHTML=p.stage===0?'':M.map(([k,ic])=>{const v=Math.round(p.st[k]);return `<div class="m">${I[ic]}<div class="bar"><i class="${v<30?'low':v<60?'mid':''}" style="width:${v}%"></i></div></div>`}).join('');
@@ -276,14 +314,14 @@ function render(force){
   else if(p.stage===0){b.style.display='flex';b.innerHTML='Knacka på ägget!'}
   else b.style.display='none';
   const nav=$('#nav');
-  if(p.stage===0){nav.style.visibility='hidden'}else{nav.style.visibility='';nav.querySelector('[data-a=sleep]').innerHTML=(p.sleep?I.sun+'Väck':I.moon+'Sova')}
+  if(p.stage===0){nav.style.visibility='hidden'}else{nav.style.visibility='';nav.querySelector('[data-a=sleep]').innerHTML=(p.sleep?I.sun+'Väck':I.moon+'Sova');nav.querySelector('[data-a=feed]').innerHTML=p.sleep?I.blanket+'Stoppa om':I.apple+'Mata';nav.querySelector('[data-a=wash]').innerHTML=p.sleep?I.sing+'Sjung':I.drop+'Tvätta'}
 }
 function play(a,ms=1000){anim=a;render();clearTimeout(play.t);play.t=setTimeout(()=>{anim='';render()},ms)}
 function floatFx(html,x=50,y=45){const d=document.createElement('div');d.className='float';d.innerHTML=html;d.style.left=`calc(${x}% - 22px)`;d.style.top=y+'%';$('#fx').appendChild(d);setTimeout(()=>d.remove(),1500)}
 function hearts(n=3){for(let i=0;i<n;i++)setTimeout(()=>floatFx(I.heart,40+Math.random()*20,35+Math.random()*15),i*180)}
 const GROW=[null,null,{care:40,days:3},{care:120,days:6}];
 function grow(){const p=P();if(p.stage<1||p.stage>=3)return;const g=GROW[p.stage+1],days=(Date.now()-(p.hatched||p.born))/864e5;
-  if(p.care>=g.care&&days>=g.days){p.stage++;const ns=p.stage;save();setTimeout(()=>{tune([523,659,784,1047]);modal(`<h2>${esc(p.name)} har vuxit!</h2><div style="width:220px;margin:auto">${petSVG(p,{mood:'happy'})}</div><p>${ns===2?'Nu är den inte en bebis längre. Den har fått öron och små armar!':'Nu är den stor! Den har fått spetsiga öron, en svans och ännu mer fluff.'}</p><div class="row"><button class="big" data-close>Hurra!</button></div>`)},900)}}
+  if(p.care>=g.care&&days>=g.days){p.stage++;const ns=p.stage;snap(ns===2?'Inte bebis längre!':'Blev stor!',true);save();setTimeout(()=>{tune([523,659,784,1047]);modal(`<h2>${esc(p.name)} har vuxit!</h2><div style="width:220px;margin:auto">${petSVG(p,{mood:'happy'})}</div><p>${ns===2?'Nu är den inte en bebis längre. Den har fått öron och små armar!':'Nu är den stor! Den har fått spetsiga öron, en svans och ännu mer fluff.'}</p><div class="row"><button class="big" data-close>Hurra!</button></div>`)},900)}}
 function care(n=1){P().care+=n;grow()}
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 // ---- dialog
@@ -297,23 +335,23 @@ function hatchDialog(){
   draw();
   $('#card').onclick=e=>{const s=e.target.closest('[data-c]');if(s){col=+s.dataset.c;beep(500+col*60);draw()}
     if(e.target.id==='ok'){const v=$('#nm').value.trim().toUpperCase().replace(/[^A-ZÅÄÖÉÜ0-9 -]/g,'');if(!v){$('#nm').focus();return}
-      const p=P();p.name=v;p.color=col;p.stage=1;p.hatched=Date.now();S.last=Date.now();$('#card').onclick=null;close();save();render(true);tune([523,659,784]);hearts(5)}};
+      const p=P();p.name=v;p.color=col;p.stage=1;p.hatched=Date.now();S.last=Date.now();snap('Kläcktes!',true);$('#card').onclick=null;close();save();render(true);tune([523,659,784]);hearts(5)}};
 }
 $('#stage').addEventListener('click',()=>{const p=P();
   if(p.stage===0){p.taps++;beep(300+p.taps*80,.1,'triangle');play('wobble',400);if(p.taps>=6){tune([400,600,800,1000]);hatchDialog()}save();return}
-  if(p.sleep){beep(200,.2);return}
-  beep(800,.1);hearts(2);play('jump',1000);
+  if(p.sleep){dream();return}
+  voice(mood());hearts(2);play('jump',1000);
   const t=Date.now();if(t-petT>4000){p.st.joy=clamp(p.st.joy+3);petT=t}save();
 });
 $('#poops').addEventListener('click',e=>{const el=e.target.closest('.poop');if(!el)return;const p=P();p.poops.splice(+el.dataset.i,1);p.st.clean=clamp(p.st.clean+8);beep(900,.08);floatFx(I.drop,parseFloat(el.style.left),70);care();save();render()});
 // ---- knappar
-const ACTS=[['feed','apple','Mata'],['play','ball','Leka'],['wash','drop','Tvätta'],['sleep','moon','Sova'],['wear','hat','Kläder'],['friends','friends','Kompisar']];
+const ACTS=[['feed','apple','Mata'],['play','ball','Leka'],['wash','drop','Tvätta'],['sleep','moon','Sova'],['wear','shop','Butik'],['friends','friends','Kompisar'],['album','camera','Album']];
 $('#nav').innerHTML=ACTS.map(([a,ic,t])=>`<button data-a="${a}">${I[ic]}${t}</button>`).join('');
 $('#gear').innerHTML=I.gear;
 $('#nav').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const a=b.dataset.a,p=P();
-  if(a==='sleep'){p.sleep=!p.sleep;beep(p.sleep?400:700,.25);if(!p.sleep)care();save();render(true);return}
-  if(p.sleep){floatFx(I.zzz);beep(200,.2);bubbleSay(I.zzz+'Psst! Den sover.');return}
-  ({feed,play:playGame,wash,wear,friends})[a]();
+  if(a==='sleep'){p.sleep=!p.sleep;p.tucked=0;setTimeout(music,50);beep(p.sleep?400:700,.25);if(!p.sleep)care();save();render(true);return}
+  if(p.sleep){({feed:tuck,wash:lullaby,play:playMenu,wear,friends,album})[a]();return}
+  ({feed,play:playMenu,wash,wear,friends,album})[a]();
 });
 function bubbleSay(h){const b=$('#bubble');b.style.display='flex';b.innerHTML=h;clearTimeout(bubbleSay.t);bubbleSay.t=setTimeout(render,2200)}
 function feed(){
@@ -335,23 +373,23 @@ function wear(){
 }
 // ---- lek: fånga stjärnor
 function playGame(){
-  const p=P();if(p.st.energy<12){play('shake',800);bubbleSay(I.moon+'Jag är för trött för att leka.');return}
+  const p=P();
   const g=$('#game'),room=$('#room');g.classList.add('on');let n=0,left=20;$('#gtime').textContent=left;
   const spawn=setInterval(()=>{const s=document.createElement('div');s.className='star';s.innerHTML=I.star;s.style.left=(4+Math.random()*82)+'%';const dur=2.6+Math.random()*1.6;s.style.animationDuration=dur+'s';s.style.setProperty('--d',(room.clientHeight+80)+'px');
     s.addEventListener('pointerdown',ev=>{ev.stopPropagation();n++;beep(900+n*30,.08);const r=s.getBoundingClientRect(),R=room.getBoundingClientRect();floatFx('+1',(r.left-R.left)/R.width*100,(r.top-R.top)/R.height*100);s.remove()});
     g.appendChild(s);setTimeout(()=>s.remove(),dur*1000)},650);
   const clock=setInterval(()=>{left--;$('#gtime').textContent=left;if(left<=0){clearInterval(clock);clearInterval(spawn);g.querySelectorAll('.star').forEach(s=>s.remove());g.classList.remove('on');
-    S.stars+=n;p.st.joy=clamp(p.st.joy+Math.min(35,8+n*3));p.st.energy=clamp(p.st.energy-8);p.st.food=clamp(p.st.food-4);care(2);save();render();tune([523,659,784,1047]);
-    modal(`<h2>Bra jobbat!</h2><p style="display:flex;align-items:center;gap:8px;font-size:28px;font-weight:800"><span style="width:48px">${I.star}</span>Du fångade ${n} stjärnor!</p><div style="width:180px;margin:auto">${petSVG(p,{mood:'happy',anim:'jump'})}</div><div class="row"><button class="big" data-close>Okej!</button><button class="big alt" id="again">Igen!</button></div>`);
-    $('#card').onclick=e=>{if(e.target.id==='again'){$('#card').onclick=null;close();playGame()}}}},1000);
+    reward(n,'Stjärnregnet',playGame)}},1000);
 }
 // ---- kompisar: kod = färg + hatt + storlek + namn
-const myCode=()=>{const p=P();return `${p.color+1}${p.hat|0}${p.stage}${p.neck|0}${p.back|0}${p.feet|0} ${p.name}`};
-function parseCode(t){const m=t.trim().toUpperCase().match(/^([1-8])([0-9])([1-3])(?:([0-5])([0-4])([0-4]))?\s+([A-ZÅÄÖÉÜ0-9 -]{1,12})$/);if(!m)return null;return {color:+m[1]-1,hat:+m[2],stage:+m[3],neck:+(m[4]||0),back:+(m[5]||0),feet:+(m[6]||0),name:m[7].trim()}}
+const myCode=()=>{const p=P();const b=v=>(v|0).toString(36).toUpperCase();return `${p.color+1}${b(p.hat)}${p.stage}${b(p.neck)}${b(p.back)}${b(p.feet)} ${p.name}`};
+function parseCode(t){const m=t.trim().toUpperCase().match(/^([1-8])([0-9A-Z])([1-3])(?:([0-9A-Z])([0-9A-Z])([0-9A-Z]))?\s+([A-ZÅÄÖÉÜ0-9 -]{1,12})$/);if(!m)return null;const n=v=>parseInt(v||'0',36);const f={color:+m[1]-1,hat:n(m[2]),stage:+m[3],neck:n(m[4]),back:n(m[5]),feet:n(m[6]),name:m[7].trim()};if(f.hat>=WEAR.hat.l.length)f.hat=0;if(f.neck>=WEAR.neck.l.length)f.neck=0;if(f.back>=WEAR.back.l.length)f.back=0;if(f.feet>=WEAR.feet.l.length)f.feet=0;return f}
 function friends(){
-  const draw=(err='',val='')=>modal(`<h2>Kompisar</h2><p>Din tuss kod. Visa den för en kompis:</p><div class="code">${esc(myCode())}</div><p style="margin-top:16px">Skriv kompisens kod för att bjuda hem den:</p><input type="text" id="fc" maxlength="20" autocomplete="off" placeholder="t.ex. 312000 SIXTEN" value="${esc(val)}"><p style="color:#c23b2a;font-weight:700;min-height:1.3em;margin:6px 0">${err}</p><div class="row"><button class="big" id="inv">Bjud in!</button><button class="big alt" data-close>Stäng</button></div>${S.friends.length?`<p style="margin-top:18px">Bjud in igen:</p><div class="grid">${S.friends.map((f,i)=>`<button class="opt" data-fr="${i}"><span style="width:70px">${petSVG(f,{mood:'happy',anim:' '})}</span>${esc(f.name)}</button>`).join('')}</div>`:''}`);
+  const draw=(err='',val='')=>modal(`<h2>Kompisar</h2><p>Din tuss kod. Visa den för en kompis:</p><div class="code">${esc(myCode())}</div><p style="margin-top:16px">Skriv kompisens kod för att bjuda hem den, eller en presentkod för att öppna en present:</p><input type="text" id="fc" maxlength="20" autocomplete="off" placeholder="t.ex. 312000 SIXTEN" value="${esc(val)}"><p style="color:#c23b2a;font-weight:700;min-height:1.3em;margin:6px 0">${err}</p><div class="row"><button class="big" id="inv">Bjud in/Öppna</button><button class="big alt" id="give">Ge en present</button><button class="big alt" data-close>Stäng</button></div>${S.friends.length?`<p style="margin-top:18px">Bjud in igen:</p><div class="grid">${S.friends.map((f,i)=>`<button class="opt" data-fr="${i}"><span style="width:70px">${petSVG(f,{mood:'happy',anim:' '})}</span>${esc(f.name)}</button>`).join('')}</div>`:''}`);
   draw();
   $('#card').onclick=e=>{
+    if(e.target.id==='give'){giveGift();return}
+    if(e.target.id==='inv'&&/^\s*P/i.test($('#fc').value)){const g=parseGift($('#fc').value);if(!g){beep(200,.2,'square',.06);draw('Presentkoden ser inte rätt ut.',$('#fc').value);return}const err=openGift(g);if(err)draw(err,'');return}
     if(e.target.id==='inv'){const f=parseCode($('#fc').value);if(!f){beep(200,.2,'square',.06);draw('Koden ser inte rätt ut. Den börjar med sex siffror.',$('#fc').value);return}
       const i=S.friends.findIndex(x=>x.name===f.name);if(i>=0)S.friends[i]={...S.friends[i],...f};else S.friends.push({...f,seen:0});visit(S.friends[i>=0?i:S.friends.length-1])}
     const o=e.target.closest('[data-fr]');if(o)visit(S.friends[+o.dataset.fr]);
@@ -371,18 +409,166 @@ function visit(f){
 // ---- inställningar
 $('#gear').addEventListener('click',()=>{
   const p=P();
-  modal(`<h2>Inställningar</h2><p>Byt namn:</p><input type="text" id="rn" maxlength="12" value="${esc(p.name)}"><div class="row"><button class="big" id="svn">Spara namn</button><button class="big alt" id="snd">Ljud: ${S.sound?'på':'av'}</button></div><p style="margin-top:18px">För vuxna: håll inne knappen i 3 sekunder för att börja om med ett nytt ägg.</p><div class="row"><button class="big alt hold" id="rst"><i></i>Börja om</button><button class="big" data-close>Stäng</button></div><p style="font-size:15px;opacity:.7;margin-top:14px">${esc(p.name)} är ${Math.floor((Date.now()-p.born)/864e5)} dagar gammal och har fått omsorg ${p.care} gånger.${p.stage<3?` Nästa steg: minst ${GROW[p.stage+1].care} omsorger och ${GROW[p.stage+1].days} dagar gammal.`:''}</p>`);
+  modal(`<h2>Inställningar</h2><p>Byt namn:</p><input type="text" id="rn" maxlength="12" value="${esc(p.name)}"><div class="row"><button class="big" id="svn">Spara namn</button><button class="big alt" id="snd">Ljud: ${S.sound?'på':'av'}</button><button class="big alt" id="msc">Musik: ${S.music?'på':'av'}</button></div><p style="margin-top:18px">För vuxna: håll inne knappen i 3 sekunder för att börja om med ett nytt ägg.</p><div class="row"><button class="big alt hold" id="rst"><i></i>Börja om</button><button class="big" data-close>Stäng</button></div><p style="font-size:15px;opacity:.7;margin-top:14px">${esc(p.name)} är ${Math.floor((Date.now()-p.born)/864e5)} dagar gammal och har fått omsorg ${p.care} gånger.${p.stage<3?` Nästa steg: minst ${GROW[p.stage+1].care} omsorger och ${GROW[p.stage+1].days} dagar gammal.`:''}</p>`);
   $('#card').onclick=e=>{if(e.target.id==='svn'){const v=$('#rn').value.trim().toUpperCase().replace(/[^A-ZÅÄÖÉÜ0-9 -]/g,'');if(v){p.name=v;save();render();close()}}
-    if(e.target.id==='snd'){S.sound=!S.sound;save();e.target.textContent='Ljud: '+(S.sound?'på':'av')}};
+    if(e.target.id==='snd'){S.sound=!S.sound;save();e.target.textContent='Ljud: '+(S.sound?'på':'av')}
+    if(e.target.id==='msc'){toggleMusic();e.target.textContent='Musik: '+(S.music?'på':'av')}};
   const r=$('#rst'),bar=r.querySelector('i');let t;
   const stop=()=>{clearTimeout(t);bar.style.transition='none';bar.style.width='0'};
   r.addEventListener('pointerdown',()=>{bar.style.transition='width 3s linear';bar.style.width='100%';t=setTimeout(()=>{S=fresh();S.pet=newPet();save();close();render(true)},3000)});
   r.addEventListener('pointerup',stop);r.addEventListener('pointerleave',stop);
 });
+// ---- säsong
+const season=()=>{const m=new Date().getMonth();return m===11?'jul':m===9?'halloween':(m===2||m===3)?'pask':(m>=5&&m<=7)?'sommar':''};
+const inSeason=it=>!it.s||it.s===season();
+const todayKey=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()};
+// ---- rummet
+const WALLS=[{n:'Persika',c:0,w:'#ffd8b5',w2:'#ffc89a',pat:'dots'},{n:'Mint',c:8,w:'#d3f0e2',w2:'#ade0c8',pat:'stripes'},{n:'Himmel',c:8,w:'#d6e9ff',w2:'#b7d6ff',pat:'big'},{n:'Rosa',c:10,w:'#ffd9e6',w2:'#ffbcd3',pat:'checks'},{n:'Citron',c:10,w:'#fff1b3',w2:'#ffe27a',pat:'stripes'},{n:'Lavendel',c:12,w:'#e6dcff',w2:'#d0c0ff',pat:'big'},{n:'Natt',c:15,w:'#3b4a8a',w2:'#55649f',pat:'big'}];
+const FLOORS=[{n:'Trä',c:0,f:'#d9945a',f2:'#c27c44'},{n:'Ljust trä',c:6,f:'#ebc48e',f2:'#d4a76d'},{n:'Blå matta',c:8,f:'#7aa7d9',f2:'#5f8bc0'},{n:'Gräs',c:12,f:'#8ccf6a',f2:'#6fb04f',p:'grass'},{n:'Rutigt',c:10,f:'#e9e3da',f2:'#cfc6b8',p:'checks'},{n:'Röd matta',c:8,f:'#d9645a',f2:'#bb4a42'}];
+const FURN=[
+ {n:'Säng',c:12,pos:'left:1%;bottom:4%;width:23%',v:'0 0 120 70',g:'<rect x="4" y="22" width="12" height="46" rx="5" fill="#a5643a"/><rect x="104" y="34" width="12" height="34" rx="5" fill="#a5643a"/><rect x="10" y="40" width="102" height="22" rx="6" fill="#fff"/><rect x="40" y="36" width="72" height="26" rx="8" fill="#7cc6ff"/><path d="M40 44h72M40 52h72" stroke="#fff" stroke-width="3" opacity=".6"/><ellipse cx="26" cy="38" rx="14" ry="8" fill="#fff" stroke="#e6d6c6" stroke-width="2"/>'},
+ {n:'Lampa',c:8,pos:'left:24%;bottom:31%;width:7%',v:'0 0 40 110',g:'<path d="M6 34L12 4h16l6 30z" fill="#ffd34d"/><rect x="18" y="34" width="4" height="66" fill="#6b4a32"/><ellipse cx="20" cy="104" rx="14" ry="5" fill="#6b4a32"/><ellipse cx="20" cy="40" rx="18" ry="6" fill="#fff6a0" opacity=".5"/>'},
+ {n:'Krukväxt',c:6,pos:'right:23%;bottom:31%;width:8%',v:'0 0 50 80',g:'<path d="M25 46C10 30 4 14 10 6c8 8 12 20 15 40zM25 46C36 26 44 16 46 8c-10 4-18 18-21 38zM25 46c-2-16 0-30 0-40 4 12 4 26 0 40z" fill="#4fae5a"/><path d="M10 46h30l-5 32H15z" fill="#ff8a5a"/><rect x="8" y="44" width="34" height="7" rx="3" fill="#e0703e"/>'},
+ {n:'Tavla',c:8,pos:'left:42%;top:7%;width:14%',v:'0 0 80 60',g:'<rect x="2" y="2" width="76" height="56" rx="4" fill="#c98a4a"/><rect x="8" y="8" width="64" height="44" fill="#bfe8ff"/><circle cx="56" cy="20" r="6" fill="#ffd34d"/><path d="M8 52l18-22 14 14 10-10 22 18z" fill="#6fbf5a"/>'},
+ {n:'Leksakslåda',c:10,pos:'right:2%;bottom:4%;width:12%',v:'0 0 70 60',g:'<circle cx="22" cy="18" r="12" fill="#ffd34d"/><rect x="34" y="4" width="18" height="18" rx="3" fill="#7cc6ff" transform="rotate(12 43 13)"/><rect x="4" y="22" width="62" height="36" rx="5" fill="#ff6b57"/><rect x="4" y="22" width="62" height="9" rx="3" fill="#e0503d"/><path d="M26 42h18" stroke="#fff" stroke-width="5" stroke-linecap="round"/>'},
+ {n:'Akvarium',c:20,pos:'right:4%;bottom:31%;width:15%',v:'0 0 90 70',g:'<rect x="4" y="44" width="82" height="24" rx="3" fill="#a5643a"/><rect x="6" y="4" width="78" height="42" rx="6" fill="#bfe8ff" stroke="#fff" stroke-width="3"/><path d="M22 30l10-6v12z M32 30a8 6 0 1 0 0 0.1" fill="#ff8a2a"/><ellipse cx="40" cy="30" rx="9" ry="6" fill="#ff8a2a"/><path d="M48 30l8-5v10z" fill="#ff8a2a"/><ellipse cx="62" cy="18" rx="6" ry="4" fill="#ffd34d"/><path d="M14 46c0-10 6-14 4-22M74 46c0-8-4-12-2-18" stroke="#4fae5a" stroke-width="4" fill="none"/><circle cx="56" cy="10" r="2" fill="#fff"/><circle cx="60" cy="6" r="1.5" fill="#fff"/>'},
+ {n:'Gunghäst',c:15,pos:'right:15%;bottom:5%;width:12%',v:'0 0 80 70',g:'<path d="M4 58q36 18 72 0" stroke="#c98a4a" stroke-width="6" fill="none"/><path d="M22 60V40M54 60V40" stroke="#c98a4a" stroke-width="5"/><ellipse cx="38" cy="38" rx="22" ry="11" fill="#fff"/><path d="M52 34l10-22 10 4-4 16z" fill="#fff"/><circle cx="66" cy="18" r="2" fill="#333"/><path d="M58 12q-6 10-6 20" stroke="#ff6b57" stroke-width="5" fill="none"/><path d="M16 36q-10 0-12 10" stroke="#ff6b57" stroke-width="5" fill="none"/>'},
+ {n:'Julgran',c:10,s:'jul',pos:'right:28%;bottom:29%;width:13%',v:'0 0 80 110',g:'<rect x="34" y="92" width="12" height="14" fill="#8a5a3a"/><path d="M40 4L10 44h14L4 74h18L2 96h76L58 74h18L56 44h14z" fill="#2f9a4a"/><circle cx="30" cy="50" r="4" fill="#e8323c"/><circle cx="52" cy="66" r="4" fill="#ffd34d"/><circle cx="24" cy="84" r="4" fill="#7cc6ff"/><circle cx="58" cy="88" r="4" fill="#e8323c"/><circle cx="42" cy="34" r="4" fill="#7cc6ff"/><path d="M40 0l3 6 6 1-4 4 1 6-6-3-6 3 1-6-4-4 6-1z" fill="#ffd34d"/>'},
+ {n:'Pumpa',c:6,s:'halloween',pos:'left:28%;bottom:4%;width:10%',v:'0 0 60 50',g:'<ellipse cx="30" cy="30" rx="27" ry="19" fill="#ff8a2a"/><path d="M30 12v36M16 14q-6 16 0 32M44 14q6 16 0 32" stroke="#e0703e" stroke-width="2" fill="none"/><path d="M28 12q0-8 6-10" stroke="#4fae5a" stroke-width="4" fill="none"/><path d="M18 26l5-5 5 5zM32 26l5-5 5 5zM18 36q12 8 24 0" fill="#5a2a10"/>'},
+ {n:'Påskris',c:6,s:'pask',pos:'right:28%;bottom:30%;width:11%',v:'0 0 60 100',g:'<path d="M18 64h24l-4 32H22z" fill="#7cc6ff"/><path d="M30 64L14 10M30 64L28 4M30 64L46 12M30 64L6 30M30 64L54 32" stroke="#8a5a3a" stroke-width="2.5"/><g><circle cx="14" cy="10" r="5" fill="#ff8fb1"/><circle cx="46" cy="12" r="5" fill="#ffd34d"/><circle cx="6" cy="30" r="5" fill="#9be37a"/><circle cx="54" cy="32" r="5" fill="#b99cff"/><circle cx="28" cy="4" r="5" fill="#7cc6ff"/></g>'},
+ {n:'Solros',c:6,s:'sommar',pos:'left:29%;bottom:30%;width:8%',v:'0 0 50 110',g:'<path d="M25 40v66" stroke="#4fae5a" stroke-width="4"/><path d="M25 70q-14-4-16-14q12 0 16 14zM25 84q14-4 16-14q-12 0-16 14z" fill="#4fae5a"/>'+[...Array(12)].map((_,i)=>`<ellipse cx="25" cy="10" rx="5" ry="11" fill="#ffd34d" transform="rotate(${i*30} 25 24)"/>`).join('')+'<circle cx="25" cy="24" r="9" fill="#8a5a3a"/>'}
+];
+function ensureRoom(){S.room=S.room||{wall:0,floor:0,furn:[]};S.owned.wall=S.owned.wall||[0];S.owned.floor=S.owned.floor||[0];S.owned.furn=S.owned.furn||[];S.album=S.album||[];S.giftsUsed=S.giftsUsed||[]}
+function applyRoom(){ensureRoom();const w=WALLS[S.room.wall]||WALLS[0],f=FLOORS[S.room.floor]||FLOORS[0],r=document.documentElement.style,room=$('#room');
+  r.setProperty('--wall',w.w);r.setProperty('--wall2',w.w2);r.setProperty('--floor',f.f);r.setProperty('--floor2',f.f2);room.dataset.pat=w.pat;room.dataset.fpat=f.p||'';
+  $('#furn').innerHTML=S.room.furn.filter(i=>FURN[i]&&inSeason(FURN[i])).map(i=>{const it=FURN[i];return `<div style="${it.pos}"><svg viewBox="${it.v}">${it.g}</svg></div>`}).join('')}
+// ---- butik: kläder och rummet
+const SHOP={hat:WEAR.hat,neck:WEAR.neck,back:WEAR.back,feet:WEAR.feet,wall:{t:'Tapet',l:WALLS},floor:{t:'Golv',l:FLOORS},furn:{t:'Möbler',l:FURN}};
+function itemPic(tab,i){const p=P();
+  if(tab==='wall'){const w=WALLS[i];return `<svg viewBox="0 0 60 60"><rect width="60" height="40" fill="${w.w}"/><circle cx="12" cy="12" r="5" fill="${w.w2}"/><circle cx="36" cy="12" r="5" fill="${w.w2}"/><circle cx="24" cy="28" r="5" fill="${w.w2}"/><circle cx="48" cy="28" r="5" fill="${w.w2}"/><rect y="40" width="60" height="20" fill="#d9945a"/></svg>`}
+  if(tab==='floor'){const f=FLOORS[i];return `<svg viewBox="0 0 60 60"><rect width="60" height="26" fill="#ffd8b5"/><rect y="26" width="60" height="34" fill="${f.f}"/><rect y="54" width="60" height="6" fill="${f.f2}"/></svg>`}
+  if(tab==='furn'){const it=FURN[i];return `<svg viewBox="${it.v}">${it.g}</svg>`}
+  if(!i)return '<svg viewBox="0 0 40 40"><path d="M10 20h20" stroke="#ccc" stroke-width="4" stroke-linecap="round"/></svg>';
+  const demo={stage:3,color:p.color,hat:0,neck:0,back:0,feet:0};demo[tab]=i;return petSVG(demo,{anim:' '})}
+function wear(){
+  ensureRoom();const p=P();let tab='hat';
+  const tabs=['hat','neck','back','feet','wall','floor','furn'];
+  const isSel=(tab,i)=>tab==='furn'?S.room.furn.includes(i):tab==='wall'||tab==='floor'?S.room[tab]===i:(p[tab]|0)===i;
+  const draw=()=>{const L=SHOP[tab].l;modal(`<h2>Butiken</h2><div style="display:flex;gap:12px;align-items:center"><div style="width:110px;flex:none">${petSVG(p,{mood:'happy',anim:' '})}</div><p>Köp kläder och saker till rummet för stjärnor. Du har <b>${S.stars}</b> stjärnor.${tab==='furn'?' Tryck på en möbel du har för att ställa fram eller ta bort den.':''}</p></div><div class="row" style="margin:4px 0 12px;gap:8px">${tabs.map(k=>`<button class="big${k===tab?'':' alt'}" data-t="${k}" style="padding:8px 14px;font-size:18px;min-height:46px">${SHOP[k].t}</button>`).join('')}</div><div class="grid">${L.map((h,i)=>{if(!inSeason(h)&&!S.owned[tab].includes(i))return '';const own=S.owned[tab].includes(i);return `<button class="opt${isSel(tab,i)?' sel':''}" data-h="${i}" ${!own&&S.stars<h.c?'disabled':''}><span style="width:${tab==='furn'?64:88}px">${itemPic(tab,i)}</span>${h.n}${h.s?'<small>Säsong</small>':''}${own?'':`<small>${I.star}${h.c}</small>`}</button>`}).join('')}</div><div class="row"><button class="big" data-close>Klar</button></div>`)};
+  draw();
+  $('#card').onclick=e=>{const t=e.target.closest('[data-t]');if(t){tab=t.dataset.t;beep(600);draw();return}
+    const o=e.target.closest('[data-h]');if(!o||o.disabled)return;const i=+o.dataset.h,own=S.owned[tab],it=SHOP[tab].l[i];
+    if(!own.includes(i)){if(S.stars<it.c)return;S.stars-=it.c;own.push(i);tune([600,800,1000])}else beep(700);
+    if(tab==='furn'){const k=S.room.furn.indexOf(i);if(k>=0)S.room.furn.splice(k,1);else S.room.furn.push(i)}
+    else if(tab==='wall'||tab==='floor')S.room[tab]=i;else p[tab]=i;
+    save();applyRoom();render(true);draw()};
+}
+// ---- ljud: läten och musik
+function tone(f,d,type='sine',v=.12,f2){if(!S.sound)return;try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime;o.type=type;o.frequency.setValueAtTime(f,t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+d);g.gain.setValueAtTime(.001,t);g.gain.exponentialRampToValueAtTime(v,t+.02);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+d+.05)}catch(e){}}
+function voice(m){const V={happy:[[700,.08,1000],[900,.1,1300]],ok:[[650,.1,800]],sad:[[520,.25,380],[420,.3,300]],tired:[[620,.7,240]],angry:[[190,.15,150,'square',.04],[170,.2,130,'square',.04]],sleep:[[300,.6,260,'sine',.05]]}[m]||[];
+  let t=0;V.forEach(([f,d,f2,ty,v])=>{setTimeout(()=>tone(f,d,ty||'triangle',v||.12,f2),t*1000);t+=d+.03})}
+let musicT=null,musicI=0;
+const SONG=[392,440,494,392,330,392,440,392,294,330,392,330,262,294,330,392];
+const LULL=[330,392,330,262,294,330,294,247,262,294,262,196];
+function music(){clearInterval(musicT);if(!S.music)return;const sl=P().sleep,song=sl?LULL:SONG;musicI=0;
+  musicT=setInterval(()=>{if(document.hidden)return;tone(song[musicI++%song.length],sl?.9:.4,'triangle',.035)},sl?900:450)}
+// ---- fotoalbum
+function snap(note,ms){ensureRoom();const p=P();S.album.push({t:Date.now(),note:note||'',ms:!!ms,p:{name:p.name,color:p.color,stage:p.stage,hat:p.hat|0,neck:p.neck|0,back:p.back|0,feet:p.feet|0},m:p.sleep?'sleep':mood()});
+  if(S.album.length>40){const k=S.album.findIndex(a=>!a.ms);S.album.splice(k>=0?k:0,1)}save()}
+function flash(){const f=$('#flash');f.style.transition='none';f.style.opacity=.9;requestAnimationFrame(()=>{f.style.transition='opacity .5s';f.style.opacity=0});tone(1200,.05,'square',.05);setTimeout(()=>tone(900,.08,'square',.05),70)}
+function album(){ensureRoom();
+  const draw=()=>modal(`<h2>Fotoalbum</h2><p>Här sparas bilder när ${esc(P().name)} kläcks och växer. Du kan också ta egna foton.</p><div class="row" style="margin-bottom:10px"><button class="big" id="snap">Ta ett foto</button><button class="big alt" data-close>Stäng</button></div><div class="photos">${S.album.slice().reverse().map((a,k)=>`<div class="photo" style="transform:rotate(${(k%3-1)*2}deg)"><div class="pic">${petSVG(a.p,{mood:a.m==='sleep'?'ok':a.m,sleep:a.m==='sleep',anim:' '})}</div>${esc(a.note||a.p.name)}<small>${new Date(a.t).toLocaleDateString('sv-SE',{day:'numeric',month:'short',year:'numeric'})}</small></div>`).join('')||'<p>Inga bilder än.</p>'}</div>`);
+  draw();$('#card').onclick=e=>{if(e.target.id==='snap'){close();flash();snap('');setTimeout(()=>{album()},600)}}}
+// ---- daglig överraskning
+const GIFTBOX='<svg viewBox="0 0 80 80"><rect x="8" y="30" width="64" height="46" rx="5" fill="#ff6b57"/><rect x="4" y="22" width="72" height="14" rx="4" fill="#ff8f7a"/><rect x="34" y="22" width="12" height="54" fill="#ffd34d"/><path d="M40 22c-10-14-24-12-20-2 3 6 14 4 20 2zM40 22c10-14 24-12 20-2-3 6-14 4-20 2z" fill="#ffd34d"/></svg>';
+function giftCandidates(maxC){ensureRoom();const out=[];for(const k of ['hat','neck','back','feet','wall','floor','furn'])SHOP[k].l.forEach((it,i)=>{if(i===0&&k!=='furn')return;if(!S.owned[k].includes(i)&&inSeason(it)&&it.c<=maxC)out.push([k,i])});return out}
+function checkDaily(){const p=P();$('#giftbox').style.display=(p.stage>0&&S.lastDaily!==todayKey()&&new Date().getHours()>=6&&!visitor)?'block':'none'}
+function openDaily(){ensureRoom();S.lastDaily=todayKey();$('#giftbox').style.display='none';const d=new Date(),dec=d.getMonth()===11&&d.getDate()<=24;
+  let html,cand=giftCandidates(dec&&d.getDate()===24?99:15);
+  const seasonal=cand.filter(([k,i])=>SHOP[k].l[i].s);
+  let pick=null;if(seasonal.length&&(Math.random()<.5||(dec&&d.getDate()===24)))pick=seasonal[Math.floor(Math.random()*seasonal.length)];else if(cand.length&&Math.random()<.45)pick=cand[Math.floor(Math.random()*cand.length)];
+  if(pick){const [k,i]=pick;S.owned[k].push(i);html=`<div style="width:130px;margin:auto">${itemPic(k,i)}</div><p style="text-align:center;font-size:24px;font-weight:800">${SHOP[k].l[i].n}!</p><p>Den finns nu i butiken under ${SHOP[k].t}, och du har den redan.</p>`}
+  else{const n=3+Math.floor(Math.random()*4);S.stars+=n;html=`<p style="display:flex;align-items:center;gap:8px;font-size:28px;font-weight:800;justify-content:center"><span style="width:56px">${I.star}</span>${n} stjärnor!</p>`}
+  tune([523,659,784,1047,1319]);save();render();
+  modal(`<h2>${dec?`Adventskalendern, lucka ${d.getDate()}!`:'Dagens överraskning!'}</h2>${html}<p style="font-size:15px;opacity:.75">Imorgon kommer en ny present.</p><div class="row"><button class="big" data-close>Tack!</button></div>`)}
+// ---- presenter till kompisar
+const GSL=['hat','neck','back','feet','stars','furn','wall','floor'];
+function gcheck(s){let h=7;for(const ch of s)h=(h*31+ch.charCodeAt(0))%997;return h%10}
+function makeGift(si,item){const b='P'+si+item.toString(36).toUpperCase()+Math.floor(Math.random()*36).toString(36).toUpperCase();return b+gcheck(b)}
+function parseGift(t){t=t.trim().toUpperCase().replace(/[\s-]/g,'');const m=t.match(/^P([0-7])([0-9A-Z])([0-9A-Z])([0-9])$/);if(!m||gcheck(t.slice(0,4))!==+m[4])return null;return {slot:GSL[+m[1]],item:parseInt(m[2],36),code:t}}
+function giveGift(){ensureRoom();
+  const opts=[['stars',3,3],['stars',5,5]];for(const k of ['hat','neck','back','feet','furn','wall','floor'])S.owned[k].forEach(i=>{if(i||k==='furn')opts.push([k,i,2])});
+  modal(`<h2>Ge en present</h2><p>Välj vad kompisen ska få. Stjärnor kostar lika många stjärnor, och en sak du redan har kostar 2 stjärnor att slå in. Du har <b>${S.stars}</b> stjärnor.</p><div class="grid">${opts.map(([k,i,c],n)=>`<button class="opt" data-g="${n}" ${S.stars<c?'disabled':''}><span style="width:${k==='stars'?44:70}px">${k==='stars'?I.star:itemPic(k,i)}</span>${k==='stars'?i+' stjärnor':SHOP[k].l[i].n}<small>${I.star}${c}</small></button>`).join('')}</div><div class="row"><button class="big alt" data-close>Avbryt</button></div>`);
+  $('#card').onclick=e=>{const o=e.target.closest('[data-g]');if(!o||o.disabled)return;const [k,i,c]=opts[+o.dataset.g];S.stars-=c;const code=makeGift(GSL.indexOf(k),i);save();render();tune([700,900,1200]);
+    modal(`<h2>Presenten är inslagen!</h2><div style="width:110px;margin:auto">${GIFTBOX}</div><p>Säg den här koden till kompisen. Kompisen skriver in den under Kompisar och trycker på "Bjud in/Öppna".</p><div class="gcode">${code}</div><div class="row"><button class="big" data-close>Klar</button></div>`)}}
+function openGift(g){ensureRoom();if(S.giftsUsed.includes(g.code))return 'Den presenten är redan öppnad.';
+  S.giftsUsed.push(g.code);let html;
+  if(g.slot==='stars'){S.stars+=g.item;html=`<p style="display:flex;align-items:center;gap:8px;font-size:28px;font-weight:800;justify-content:center"><span style="width:56px">${I.star}</span>${g.item} stjärnor!</p>`}
+  else{const it=SHOP[g.slot].l[g.item];if(!it)return 'Koden ser inte rätt ut.';if(S.owned[g.slot].includes(g.item)){S.stars+=3;html=`<div style="width:110px;margin:auto">${itemPic(g.slot,g.item)}</div><p>${it.n}! Den hade du redan, så du får 3 stjärnor i stället.</p>`}else{S.owned[g.slot].push(g.item);html=`<div style="width:130px;margin:auto">${itemPic(g.slot,g.item)}</div><p style="text-align:center;font-size:24px;font-weight:800">${it.n}!</p><p>Den finns nu i butiken.</p>`}}
+  P().st.joy=clamp(P().st.joy+15);save();render();tune([523,659,784,1047,1319]);
+  $('#card').onclick=null;modal(`<h2>Du fick en present!</h2>${html}<div class="row"><button class="big" data-close>Tack!</button></div>`);return ''}
+// ---- minispel
+function playMenu(){const p=P();
+  modal(`<h2>Vad vill ni leka?</h2>${p.sleep?`<p>${esc(p.name)} sover, men du kan spela ändå och samla stjärnor.</p>`:''}<div class="grid"><button class="opt" data-g="stars">${I.star}Stjärnregn</button><button class="opt" data-g="mem"><svg viewBox="0 0 40 40"><rect x="3" y="6" width="16" height="22" rx="3" fill="#2f7f86"/><rect x="21" y="12" width="16" height="22" rx="3" fill="#fff" stroke="#2f7f86" stroke-width="2"/><circle cx="29" cy="23" r="5" fill="#ff4f4f"/></svg>Memory</button><button class="opt" data-g="jump"><svg viewBox="0 0 40 40"><path d="M4 34h32" stroke="#c27c44" stroke-width="4"/><circle cx="14" cy="14" r="8" fill="#ff8fb1"/><path d="M26 34v-8h6v8z" fill="#8a5a3a"/><path d="M8 26q6-4 12 0" stroke="#999" stroke-width="2" fill="none" stroke-dasharray="2 3"/></svg>Hoppbana</button></div><div class="row"><button class="big alt" data-close>Stäng</button></div>`);
+  $('#card').onclick=e=>{const o=e.target.closest('[data-g]');if(!o)return;const g=o.dataset.g;$('#card').onclick=null;close();
+    if(!p.sleep&&p.st.energy<12&&g!=='mem'){play('shake',800);bubbleSay(I.moon+'Jag är för trött. Prova Memory!');return}
+    ({stars:playGame,mem:memoryGame,jump:jumpGame})[g]()}}
+function reward(n,name,again){const p=P();S.stars+=n;if(!p.sleep){p.st.joy=clamp(p.st.joy+Math.min(35,8+n*3));if(again!==memoryGame){p.st.energy=clamp(p.st.energy-8);p.st.food=clamp(p.st.food-4)}care(2)}save();render();tune([523,659,784,1047]);
+  modal(`<h2>Bra jobbat!</h2><p style="display:flex;align-items:center;gap:8px;font-size:28px;font-weight:800"><span style="width:48px">${I.star}</span>${name} gav ${n} stjärnor!</p><div style="width:180px;margin:auto">${petSVG(p,{mood:p.sleep?'ok':'happy',sleep:p.sleep,anim:p.sleep?' ':'jump'})}</div><div class="row"><button class="big" data-close>Okej!</button><button class="big alt" id="again">Igen!</button></div>`);
+  $('#card').onclick=e=>{if(e.target.id==='again'){$('#card').onclick=null;close();again()}}}
+function memoryGame(){const ks=['apple','carrot','cookie','milk','ball','star'];const cards=[...ks,...ks].sort(()=>Math.random()-.5),st=cards.map(()=>0);let open=[],miss=0,lock=false;
+  const draw=()=>modal(`<h2>Memory</h2><p>Hitta likadana par!</p><div class="mem">${cards.map((k,i)=>`<button class="mc${st[i]===1?' up':st[i]===2?' up found':''}" data-m="${i}" aria-label="Kort ${i+1}">${st[i]?I[k]:''}</button>`).join('')}</div><div class="row"><button class="big alt" data-close>Sluta</button></div>`);
+  draw();
+  $('#card').onclick=e=>{const o=e.target.closest('[data-m]');if(!o||lock)return;const i=+o.dataset.m;if(st[i])return;st[i]=1;open.push(i);tone(700+open.length*120,.08,'triangle');
+    if(open.length===2){const [a,b]=open;if(cards[a]===cards[b]){st[a]=st[b]=2;open=[];tone(1000,.15,'triangle');setTimeout(()=>tone(1300,.15,'triangle'),120);
+        if(st.every(x=>x===2)){draw();lock=true;setTimeout(()=>{$('#card').onclick=null;reward(Math.max(2,8-Math.floor(miss/2)),'Memory',memoryGame)},700);return}}
+      else{miss++;lock=true;draw();setTimeout(()=>{st[a]=st[b]=0;open=[];lock=false;draw()},900);return}}
+    draw()}}
+function jumpGame(){
+  const p=P(),g=$('#game'),room=$('#room');g.classList.add('on');room.classList.add('gaming');
+  const W=room.clientWidth,H=room.clientHeight,ground=H*.92,sz=Math.min(H*.26,W*.17,150),x=W*.1,G=H*4.6,V=H*1.9,speed=Math.max(260,W*.42);
+  const mk=(html,w,h)=>{const d=document.createElement('div');d.className='gobj';d.style.width=w+'px';d.style.height=h+'px';d.innerHTML=html;g.appendChild(d);return d};
+  const me=mk(petSVG(p,{mood:'happy',anim:' '}),sz,sz);
+  let y=0,vy=0,last=performance.now(),objs=[],n=0,hurt=0,nextObs=1.2,nextStar=.6,left=25,done=false,raf;
+  const jump=e=>{e.preventDefault();if(y<=1){vy=V;tone(420,.18,'triangle',.1,700)}};
+  g.addEventListener('pointerdown',jump);
+  const clock=setInterval(()=>{left--;$('#gtime').textContent=left;if(left<=0)end()},1000);$('#gtime').textContent=left;
+  function end(){if(done)return;done=true;clearInterval(clock);cancelAnimationFrame(raf);g.removeEventListener('pointerdown',jump);g.querySelectorAll('.gobj').forEach(d=>d.remove());g.classList.remove('on');room.classList.remove('gaming');reward(n,'Hoppbanan',jumpGame)}
+  function frame(now){if(done)return;const dt=Math.min(.05,(now-last)/1000);last=now;
+    vy-=G*dt;y=Math.max(0,y+vy*dt);if(y===0&&vy<0)vy=0;hurt=Math.max(0,hurt-dt);
+    me.style.transform=`translate(${x}px,${ground-sz-y}px)`;me.style.opacity=hurt>0&&Math.floor(hurt*10)%2?.4:1;
+    nextObs-=dt;nextStar-=dt;
+    if(nextObs<=0){const h=sz*(.32+Math.random()*.12),isPoop=Math.random()<.5;objs.push({k:'o',x:W,w:h*1.1,h,y:0,el:mk(isPoop?I.poop:'<svg viewBox="0 0 40 40"><rect x="2" y="2" width="36" height="36" rx="5" fill="'+['#7cc6ff','#ff8a5a','#9be37a'][Math.floor(Math.random()*3)]+'"/><text x="20" y="29" text-anchor="middle" font-size="24" font-weight="800" fill="#fff" font-family="sans-serif">'+'ABC'[Math.floor(Math.random()*3)]+'</text></svg>',h*1.1,h)});nextObs=1.3+Math.random()*1.2}
+    if(nextStar<=0){const s=sz*.45;objs.push({k:'s',x:W,w:s,h:s,y:Math.random()<.5?sz*.15:H*.33,el:mk(I.star,s,s)});nextStar=.8+Math.random()*.9}
+    for(const o of objs){o.x-=speed*dt;o.el.style.transform=`translate(${o.x}px,${ground-o.h-o.y}px)`;
+      const ox=o.x<x+sz*.78&&o.x+o.w>x+sz*.22,oy=y<o.y+o.h*.85&&y+sz*.85>o.y;
+      if(!o.gone&&ox&&oy){if(o.k==='s'){o.gone=true;n++;tone(900+n*25,.08,'triangle');o.el.remove()}else if(!hurt){hurt=1.2;tone(200,.2,'square',.05)}}}
+    objs=objs.filter(o=>{if(o.x<-o.w||o.gone){o.el.remove();return false}return true});
+    raf=requestAnimationFrame(frame)}
+  raf=requestAnimationFrame(frame)}
+// ---- när tussen sover
+let tucked=0,dreamN=0;
+function tuck(){const p=P();if(tucked>Date.now()-6e5){bubbleSay(I.heart+'Den är redan omstoppad.');return}tucked=Date.now();p.tucked=1;p.st.energy=clamp(p.st.energy+5);p.st.joy=clamp(p.st.joy+5);care();save();render(true);hearts(3);voice('sleep');bubbleSay(I.heart+'Gonatt, '+esc(p.name)+'!')}
+function lullaby(){const p=P();LULL.forEach((f,i)=>setTimeout(()=>{tone(f,.7,'triangle',.08);if(i%3===0)floatFx('<svg viewBox="0 0 40 40"><path d="M14 30V8l18-4v22" stroke="#ffe27a" stroke-width="4" fill="none"/><circle cx="10" cy="30" r="5" fill="#ffe27a"/><circle cx="28" cy="26" r="5" fill="#ffe27a"/></svg>',35+Math.random()*30,40)},i*520));
+  if(!lullaby.t||Date.now()-lullaby.t>6e5){p.st.joy=clamp(p.st.joy+8);care()}lullaby.t=Date.now();save();setTimeout(()=>hearts(3),LULL.length*520)}
+const DREAMS=[['apple','äpplen'],['star','stjärnor'],['ball','att leka boll'],['cookie','kakor'],['friends','kompisar'],['heart','dig'],['drop','bubbelbad'],['hat','nya hattar']];
+function dream(){const d=DREAMS[Math.floor(Math.random()*DREAMS.length)];bubbleSay(`${I[d[0]]}Drömmer om ${d[1]}...`);voice('sleep')}
+function dreamStar(){const p=P();if(!p.sleep||visitor||$('#game').classList.contains('on')||$('#dlg').classList.contains('open'))return;
+  S.dreamDay=S.dreamDay===todayKey()?S.dreamDay:(S.dreamN=0,todayKey());if(S.dreamN>=10)return;
+  const s=document.createElement('div');s.className='star';s.innerHTML=I.star;s.style.left=(5+Math.random()*80)+'%';s.style.animationDuration='6s';s.style.setProperty('--d',($('#room').clientHeight+80)+'px');s.style.zIndex=9;s.style.filter='drop-shadow(0 0 8px #fff6a0)';
+  s.addEventListener('pointerdown',ev=>{ev.stopPropagation();S.stars++;S.dreamN++;save();render();tone(1200,.1,'triangle');setTimeout(()=>tone(1500,.12,'triangle'),90);floatFx('+1',parseFloat(s.style.left),40);s.remove()});
+  $('#room').appendChild(s);setTimeout(()=>s.remove(),6000)}
+function toggleMusic(){S.music=!S.music;if(S.music&&!S.sound)S.sound=true;save();$('#mus').innerHTML=S.music?I.note:I.noteoff;music()}
+$('#mus').addEventListener('click',toggleMusic);
+$('#giftbox').innerHTML=GIFTBOX;$('#giftbox').addEventListener('click',openDaily);
+document.addEventListener('pointerdown',()=>{if(S.music&&!musicT)music()},{once:true});
 // ---- start
+ensureRoom();applyRoom();$('#mus').innerHTML=S.music?I.note:I.noteoff;
+if(!S.album.length&&P().stage>0)snap('Första bilden',true);
+setInterval(checkDaily,3000);setInterval(dreamStar,15000);
 catchUp();
 if(!S.boost1){S.boost1=1;const p=P();if(p.stage>0){p.sleep=false;p.st.energy=100;for(const k of ['food','joy','clean'])p.st[k]=Math.max(p.st[k],70)}save()}
-render(true);
+render(true);checkDaily();
 if(P().stage===0&&P().taps>=6)hatchDialog();
 setInterval(()=>{if(!visitor){catchUp();render()}},2000);
 setInterval(()=>{if(!visitor&&!$('#dlg').classList.contains('open'))grow()},60000);
