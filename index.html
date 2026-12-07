@@ -23,7 +23,7 @@ body{margin:0;background:var(--teal);color:var(--ink);font:18px/1.35 "Baloo 2",u
 #app{display:flex;flex-direction:column;height:100dvh;max-width:1100px;margin:0 auto}
 header{display:flex;align-items:center;gap:10px;padding:10px 12px;color:#fff}
 #name{font-weight:800;font-size:clamp(22px,4vw,32px);flex:none;max-width:30%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-#meters{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;flex:1}
+#meters{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;flex:1}
 .m{display:flex;align-items:center;gap:6px;background:rgba(0,0,0,.18);border-radius:14px;padding:5px 8px}
 .m svg{width:28px;height:28px;flex:none}
 .bar{flex:1;height:14px;border-radius:8px;background:rgba(255,255,255,.3);overflow:hidden}
@@ -123,7 +123,11 @@ input:focus{outline:none;border-color:var(--teal)}
 .photo small{display:block;font-weight:500;opacity:.7}
 #flash{position:fixed;inset:0;background:#fff;opacity:0;pointer-events:none;z-index:30;transition:opacity .4s}
 .gcode{font-size:48px;font-weight:800;letter-spacing:.12em;background:#fff;border-radius:18px;padding:6px 16px;text-align:center;color:var(--coral)}
-@media (max-width:700px){nav{grid-template-columns:repeat(4,minmax(0,1fr))}nav button{font-size:15px;min-height:72px}nav button svg{width:36px;height:36px}#meters{grid-template-columns:repeat(2,minmax(0,1fr))}.m svg{width:22px;height:22px}header{flex-wrap:wrap}#name{max-width:none;order:-1}}
+#room .amb{position:absolute;left:110%;bottom:5%;width:min(46%,420px);z-index:6;transition:left 1.8s ease-in-out}
+.amb svg{width:100%;height:auto;display:block}
+.blink{animation:blink .35s steps(2) infinite}@keyframes blink{50%{fill:#e8323c}}
+#memstars{position:absolute;inset:8% 10% 30% 10%;pointer-events:none}
+@media (max-width:700px){#meters{grid-template-columns:repeat(3,minmax(0,1fr))}nav{grid-template-columns:repeat(4,minmax(0,1fr))}nav button{font-size:15px;min-height:72px}nav button svg{width:36px;height:36px}#meters{grid-template-columns:repeat(2,minmax(0,1fr))}.m svg{width:22px;height:22px}header{flex-wrap:wrap}#name{max-width:none;order:-1}}
 @media (prefers-reduced-motion:reduce){.idle,.jump,.shake,.wobble{animation:none}}
 </style>
 </head>
@@ -137,7 +141,7 @@ input:focus{outline:none;border-color:var(--teal)}
     <button class="icon-btn" id="gear" aria-label="Inställningar"></button>
   </header>
   <div id="room">
-    <div id="win"><div id="sun"></div></div>
+    <div id="win"><div id="sun"></div><svg id="memstars" viewBox="0 0 100 100"></svg></div>
     <div id="shelf"><b style="left:8%;height:34px;background:#5fb3a8"></b><b style="left:36%;height:26px;background:#ff8f6b"></b><b style="left:64%;height:40px;background:#ffd34d"></b></div>
     <div id="rug"></div>
     <div id="furn"></div>
@@ -166,7 +170,7 @@ const WEAR={
  feet:{t:'Fötter',l:[{n:'Inget',c:0},{n:'Stövlar',c:8},{n:'Gympaskor',c:12},{n:'Tofflor',c:6},{n:'Rullskridskor',c:25}]}
 };
 const SLOTS=['hat','neck','back','feet'];
-const FOODS=[{n:'Äpple',f:22,j:2,k:'apple'},{n:'Morot',f:18,j:0,k:'carrot',e:4},{n:'Kaka',f:10,j:12,k:'cookie'},{n:'Mjölk',f:12,j:4,k:'milk',e:2}];
+const FOODS=[{n:'Äpple',f:22,j:2,k:'apple'},{n:'Morot',f:18,j:0,k:'carrot',e:4},{n:'Kaka',f:10,j:12,k:'cookie'},{n:'Mjölk',f:12,j:4,k:'milk',e:2},{n:'Medicin',f:0,j:-2,k:'pill',med:1}];
 // ikoner
 const I={
  apple:'<svg viewBox="0 0 40 40"><path d="M20 12c-4-3-14-3-14 9s8 16 14 13c6 3 14-1 14-13s-10-12-14-9z" fill="#ff4f4f"/><path d="M20 12c1-4 3-6 6-7" stroke="#6b3d1f" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M21 10c4-4 9-3 9-3s-2 5-9 3z" fill="#5cbf4a"/><ellipse cx="13" cy="19" rx="3" ry="5" fill="#fff" opacity=".5"/></svg>',
@@ -185,6 +189,8 @@ const I={
  poop:'<svg viewBox="0 0 40 40"><path d="M8 34c-4 0-4-7 1-7-3-4 2-8 6-6-1-5 5-9 8-6 3 0 5 3 3 6 5-1 8 4 4 6 5 0 5 7 0 7z" fill="#8a5a3a"/><circle cx="16" cy="29" r="2" fill="#fff"/><circle cx="25" cy="29" r="2" fill="#fff"/><circle cx="16" cy="29" r="1" fill="#222"/><circle cx="25" cy="29" r="1" fill="#222"/></svg>',
  zzz:'<svg viewBox="0 0 40 40"><text x="6" y="34" font-size="26" font-weight="800" fill="#b9c4ff" font-family="sans-serif">Z</text><text x="22" y="18" font-size="16" font-weight="800" fill="#b9c4ff" font-family="sans-serif">z</text></svg>'
 };
+I.pill='<svg viewBox="0 0 40 40"><g transform="rotate(-35 20 20)"><rect x="6" y="13" width="28" height="14" rx="7" fill="#fff" stroke="#c9d3df" stroke-width="2"/><path d="M20 13h7a7 7 0 0 1 0 14h-7z" fill="#e8323c"/></g></svg>';
+I.plus='<svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="16" fill="#fff"/><path d="M16 8h8v8h8v8h-8v8h-8v-8H8v-8h8z" fill="#e8323c"/></svg>';
 I.camera='<svg viewBox="0 0 40 40"><rect x="4" y="12" width="32" height="22" rx="5" fill="#5f6b7a"/><rect x="13" y="7" width="14" height="7" rx="2" fill="#5f6b7a"/><circle cx="20" cy="23" r="7" fill="#bfe8ff" stroke="#fff" stroke-width="3"/><circle cx="31" cy="17" r="2" fill="#ffd34d"/></svg>';
 I.note='<svg viewBox="0 0 40 40"><path d="M14 30V8l18-4v22" stroke="#fff" stroke-width="4" fill="none"/><circle cx="10" cy="30" r="5" fill="#fff"/><circle cx="28" cy="26" r="5" fill="#fff"/></svg>';
 I.noteoff='<svg viewBox="0 0 40 40" opacity=".55"><path d="M14 30V8l18-4v22" stroke="#fff" stroke-width="4" fill="none"/><circle cx="10" cy="30" r="5" fill="#fff"/><circle cx="28" cy="26" r="5" fill="#fff"/><path d="M5 5l30 30" stroke="#ff6b57" stroke-width="4"/></svg>';
@@ -210,12 +216,14 @@ function step(hrs,asleep){
   const s=P().st,p=P();
   if(asleep){s.food-=3*hrs;s.joy-=1*hrs;s.clean-=1*hrs;s.energy+=22*hrs}
   else{s.food-=9*hrs;s.joy-=6*hrs;s.clean-=(4+p.poops.length*3)*hrs;s.energy-=3*hrs;
-    p.poopT+=hrs;if(p.poopT>2.5&&p.poops.length<3&&p.stage>0){p.poopT=0;p.poops.push(10+Math.random()*75)}}
+    p.poopT+=hrs;if(p.poopT>1.5&&p.poops.length<4&&p.stage>0){p.poopT=0;p.poops.push(10+Math.random()*75)}}
   for(const k in s)s[k]=Math.max(k==='energy'?0:5,Math.min(100,s[k]));
   if(asleep&&s.energy>=100&&p.sleep&&!isNight(Date.now()))p.sleep=false;
+  if(p.stage>0&&!p.dead&&!p.inHospital){p.health=p.health??100;const bad=(s.food<=10?4:0)+(s.clean<=15||p.poops.length>=3?3:0)+(s.energy<=5?2:0);
+    if(bad)p.health-=bad*hrs;else if(s.food>40&&s.clean>40&&s.energy>20)p.health+=5*hrs;p.health=Math.max(0,Math.min(100,p.health))}
 }
 function catchUp(){
-  const now=Date.now();let t=S.last;if(P().stage===0){S.last=now;return}
+  const now=Date.now();{const p=P();if(p.poopDue&&now>p.poopDue&&!p.dead){p.poopDue=0;if(poopNow(p)&&!document.hidden)bubbleSay(I.poop+'Oj! Plocka upp det!')}}let t=S.last;if(P().stage===0){S.last=now;return}
   const gap=now-t;
   if(gap>60000){ // borta ett tag: räkna i 10-minuterssteg, natten räknas som sömn
     const stepMs=600000;while(t+stepMs<=now){step(stepMs/36e5,P().sleep||isNight(t));t+=stepMs}
@@ -272,11 +280,13 @@ function petSVG(p,o={}){
   if(sleep)eyes='<path d="M68 104q12 10 24 0M108 104q12 10 24 0" stroke="#3b2620" stroke-width="5" fill="none" stroke-linecap="round"/>';
   else{const ey=mood==='sad'?106:102;eyes=(p.stage===1?'<g transform="translate(100 104) scale(1.18) translate(-100 -104)">':'<g>')+`<ellipse cx="80" cy="${ey}" rx="13" ry="16" fill="#fff"/><ellipse cx="120" cy="${ey}" rx="13" ry="16" fill="#fff"/><circle cx="82" cy="${ey+3}" r="8" fill="#2b1d18"/><circle cx="122" cy="${ey+3}" r="8" fill="#2b1d18"/><circle cx="85" cy="${ey}" r="3" fill="#fff"/><circle cx="125" cy="${ey}" r="3" fill="#fff"/>`+(mood==='sad'?'<path d="M66 92l22-7M134 92l-22-7" stroke="#3b2620" stroke-width="4" stroke-linecap="round"/><path d="M72 122q-4 10 0 14q4-4 0-14z" fill="#7cc6ff"/>':'')+'</g>'
     +(mood==='angry'?'<path d="M64 80l26 12M136 80l-26 12" stroke="#3b2620" stroke-width="6" stroke-linecap="round"/><g stroke="#e8323c" stroke-width="4" stroke-linecap="round" fill="none"><path d="M140 52q6 6 0 12M150 52q-6 6 0 12M138 62q6-6 12 0M138 54q6 6 12 0"/></g>':'')
+    +(mood==='sick'?`<ellipse cx="100" cy="112" rx="72" ry="68" fill="#8fdc6a" opacity=".28"/><path d="M66 ${ey+1}a14 17 0 0 1 28 0Z" fill="${shade(c,-.08)}"/><path d="M106 ${ey+1}a14 17 0 0 1 28 0Z" fill="${shade(c,-.08)}"/><path d="M66 ${ey+1}h28M106 ${ey+1}h28" stroke="#3b2620" stroke-width="4" stroke-linecap="round"/><path d="M62 84q8-6 16 0M122 84q8-6 16 0" stroke="#3b2620" stroke-width="3" fill="none"/>`:'')
     +(mood==='tired'?`<path d="M66 ${ey+1}a14 17 0 0 1 28 0Z" fill="${shade(c,-.08)}"/><path d="M106 ${ey+1}a14 17 0 0 1 28 0Z" fill="${shade(c,-.08)}"/><path d="M66 ${ey+1}h28M106 ${ey+1}h28" stroke="#3b2620" stroke-width="4" stroke-linecap="round"/><g fill="#8a9bff" font-weight="800" font-family="sans-serif"><text x="148" y="70" font-size="20">z</text><text x="160" y="52" font-size="14">z</text></g>`:'')}
   if(o.eat)mouth='<ellipse cx="100" cy="134" rx="14" ry="12" fill="#7a2a2a"/><ellipse cx="100" cy="140" rx="8" ry="4" fill="#ff8fa0"/>';
   else if(sleep)mouth='<ellipse cx="100" cy="134" rx="5" ry="4" fill="#7a2a2a"/>';
   else if(mood==='happy')mouth='<path d="M84 128q16 18 32 0z" fill="#7a2a2a"/><path d="M92 134q8 5 16 0" fill="#ff8fa0"/>';
   else if(mood==='tired')mouth='<ellipse cx="100" cy="136" rx="9" ry="12" fill="#7a2a2a"><animate attributeName="ry" values="3;3;13;13;3" dur="4s" repeatCount="indefinite"/></ellipse>';
+  else if(mood==='sick')mouth='<path d="M90 136q10-6 20 0" stroke="#3b2620" stroke-width="4" fill="none" stroke-linecap="round"/><g transform="rotate(-14 104 134)"><rect x="102" y="131" width="46" height="7" rx="3.5" fill="#fff" stroke="#9aa" stroke-width="1.5"/><circle cx="104" cy="134.5" r="5" fill="#e8323c"/><rect x="104" y="133" width="22" height="3" fill="#e8323c"/></g>';
   else if(mood==='angry')mouth='<path d="M84 138l8-6 8 6 8-6 8 6" stroke="#3b2620" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round"/>';
   else if(mood==='sad')mouth='<path d="M88 138q12-10 24 0" stroke="#3b2620" stroke-width="4" fill="none" stroke-linecap="round"/>';
   else mouth='<path d="M88 130q12 8 24 0" stroke="#3b2620" stroke-width="4" fill="none" stroke-linecap="round"/>';
@@ -295,18 +305,19 @@ function petSVG(p,o={}){
   </g></g></svg>`;
 }
 // ---- humör
-function need(){const s=P().st,l=[['food',s.food,'apple','Jag är hungrig!'],['energy',s.energy,'moon','Jag är så trött...'],['clean',s.clean-(P().poops.length>=2?30:0),'drop','Usch! Jag är sur. Bada mig!'],['joy',s.joy,'ball','Lek med mig!']].sort((a,b)=>a[1]-b[1]);return l[0][1]<30?l[0]:null}
-function mood(){const s=P().st,n=need(),m=Math.min(s.food,s.joy,s.clean,s.energy);if(n)return n[0]==='energy'?'tired':n[0]==='clean'?'angry':'sad';return s.joy>70&&m>50?'happy':'ok'}
+function need(){const s=P().st,p=P();if((p.health??100)<40)return ['health',p.health,'pill','Jag mår dåligt... Ge mig medicin!'];if(p.poops.length>=2)return ['poop',20,'poop','Usch, bajs! Plocka upp det!'];const l=[['food',s.food,'apple','Jag är hungrig!'],['energy',s.energy,'moon','Jag är så trött...'],['clean',s.clean-(P().poops.length>=2?30:0),'drop','Usch! Jag är sur. Bada mig!'],['joy',s.joy,'ball','Lek med mig!']].sort((a,b)=>a[1]-b[1]);return l[0][1]<30?l[0]:null}
+function mood(){const s=P().st,n=need(),m=Math.min(s.food,s.joy,s.clean,s.energy);if(n)return n[0]==='health'?'sick':n[0]==='energy'?'tired':(n[0]==='clean'||n[0]==='poop')?'angry':'sad';return s.joy>70&&m>50?'happy':'ok'}
 let petT=0,anim='',eating=false,lastKey='',visitor=null;
 function render(force){
   const p=P(),room=$('#room');
   room.classList.toggle('sleep',p.sleep);
-  const key=[p.sleep&&p.tucked,p.stage,p.color,p.hat,p.neck,p.back,p.feet,p.taps,mood(),p.sleep,eating,anim,p.st.clean<40].join();
+  const key=[p.health<40,p.sleep&&p.tucked,p.stage,p.color,p.hat,p.neck,p.back,p.feet,p.taps,mood(),p.sleep,eating,anim,p.st.clean<40].join();
   if(force||key!==lastKey){lastKey=key;$('#stage').innerHTML=petSVG(p,{mood:mood(),sleep:p.sleep,eat:eating,anim,clean:p.st.clean,blanket:p.sleep&&p.tucked})}
   $('#name').textContent=p.stage===0?'Ett ägg!':p.name;
-  const M=[['food','apple'],['joy','heart'],['clean','drop'],['energy','sun']];
-  $('#meters').innerHTML=p.stage===0?'':M.map(([k,ic])=>{const v=Math.round(p.st[k]);return `<div class="m">${I[ic]}<div class="bar"><i class="${v<30?'low':v<60?'mid':''}" style="width:${v}%"></i></div></div>`}).join('');
+  const M=[['food','apple'],['joy','heart'],['clean','drop'],['energy','sun'],['health','plus']];
+  $('#meters').innerHTML=p.stage===0?'':M.map(([k,ic])=>{const v=Math.round(k==='health'?(p.health??100):p.st[k]);return `<div class="m">${I[ic]}<div class="bar"><i class="${v<30?'low':v<60?'mid':''}" style="width:${v}%"></i></div></div>`}).join('');
   $('#stars').innerHTML=I.star+S.stars;
+  if(S.memorial&&$('#memstars').childElementCount!==S.memorial.length)$('#memstars').innerHTML=S.memorial.map((m,i)=>`<path transform="translate(${15+(i*37)%70} ${20+(i*23)%50}) scale(.5)" d="M0-14l4 9 10 1-8 7 2 10-8-5-8 5 2-10-8-7 10-1z" fill="${COLORS[m.color]}" stroke="#fff" stroke-width="2"/>`).join('');
   $('#poops').innerHTML=p.poops.map((x,i)=>`<div class="poop" data-i="${i}" style="left:${x}%;bottom:${6+(i%2)*6}%">${I.poop}</div>`).join('');
   const b=$('#bubble'),n=!p.sleep&&p.stage>0&&!visitor?need():null;
   if(p.sleep){b.style.display='flex';b.innerHTML=I.zzz+'Sover...'}
@@ -325,9 +336,9 @@ function grow(){const p=P();if(p.stage<1||p.stage>=3)return;const g=GROW[p.stage
 function care(n=1){P().care+=n;grow()}
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 // ---- dialog
-function modal(html){$('#card').innerHTML=html;$('#dlg').classList.add('open')}
+function modal(html,lock){$('#card').innerHTML=html;$('#card').dataset.lock=lock?1:'';$('#dlg').classList.add('open')}
 function close(){$('#dlg').classList.remove('open')}
-$('#dlg').addEventListener('click',e=>{if(e.target.id==='dlg'||e.target.closest('[data-close]'))close()});
+$('#dlg').addEventListener('click',e=>{if((e.target.id==='dlg'&&!$('#card').dataset.lock)||e.target.closest('[data-close]'))close()});
 // ---- kläckning
 function hatchDialog(){
   let col=Math.floor(Math.random()*COLORS.length);
@@ -343,12 +354,12 @@ $('#stage').addEventListener('click',()=>{const p=P();
   voice(mood());hearts(2);play('jump',1000);
   const t=Date.now();if(t-petT>4000){p.st.joy=clamp(p.st.joy+3);petT=t}save();
 });
-$('#poops').addEventListener('click',e=>{const el=e.target.closest('.poop');if(!el)return;const p=P();p.poops.splice(+el.dataset.i,1);p.st.clean=clamp(p.st.clean+8);beep(900,.08);floatFx(I.drop,parseFloat(el.style.left),70);care();save();render()});
+$('#poops').addEventListener('click',e=>{const el=e.target.closest('.poop');if(!el)return;const p=P();p.poops.splice(+el.dataset.i,1);p.st.clean=clamp(p.st.clean+8);tone(500,.12,'triangle',.1,1200);floatFx('<svg viewBox="0 0 40 40"><path d="M8 6l14 14" stroke="#8a5a3a" stroke-width="4" stroke-linecap="round"/><path d="M18 18l14 4-6 14-12-6z" fill="#9aa7b5"/></svg>',parseFloat(el.style.left),62);floatFx(I.drop,parseFloat(el.style.left),70);care();save();render()});
 // ---- knappar
 const ACTS=[['feed','apple','Mata'],['play','ball','Leka'],['wash','drop','Tvätta'],['sleep','moon','Sova'],['wear','shop','Butik'],['friends','friends','Kompisar'],['album','camera','Album']];
 $('#nav').innerHTML=ACTS.map(([a,ic,t])=>`<button data-a="${a}">${I[ic]}${t}</button>`).join('');
 $('#gear').innerHTML=I.gear;
-$('#nav').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const a=b.dataset.a,p=P();
+$('#nav').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const a=b.dataset.a,p=P();if(p.dead||p.inHospital){sickCheck();return}
   if(a==='sleep'){p.sleep=!p.sleep;p.tucked=0;setTimeout(music,50);beep(p.sleep?400:700,.25);if(!p.sleep)care();save();render(true);return}
   if(p.sleep){({feed:tuck,wash:lullaby,play:playMenu,wear,friends,album})[a]();return}
   ({feed,play:playMenu,wash,wear,friends,album})[a]();
@@ -357,11 +368,12 @@ function bubbleSay(h){const b=$('#bubble');b.style.display='flex';b.innerHTML=h;
 function feed(){
   modal(`<h2>Vad vill du ge ${esc(P().name)}?</h2><div class="grid">${FOODS.map((f,i)=>`<button class="opt" data-f="${i}">${I[f.k]}${f.n}</button>`).join('')}</div><div class="row"><button class="big alt" data-close>Stäng</button></div>`);
   $('#card').onclick=e=>{const o=e.target.closest('[data-f]');if(!o)return;$('#card').onclick=null;close();const f=FOODS[+o.dataset.f],p=P();
+    if(f.med){if((p.health??100)>=90){play('shake',800);bubbleSay(I.pill+'Jag är inte sjuk!');return}p.health=Math.min(100,(p.health??100)+30);p.st.joy=clamp(p.st.joy-2);floatFx(I.pill,48,30);tone(300,.3,'square',.04,200);care();save();setTimeout(()=>{play('shake',600);bubbleSay(I.plus+'Bläh! Men nu mår jag bättre.')},400);return}
     if(p.st.food>92){play('shake',1000);beep(250,.2,'square',.06);bubbleSay(I[f.k]+'Nej tack, jag är mätt!');return}
     floatFx(I[f.k],48,30);setTimeout(()=>{eating=true;render();beep(500,.06);setTimeout(()=>beep(450,.06),200);setTimeout(()=>beep(500,.06),400);
-      setTimeout(()=>{eating=false;p.st.food=clamp(p.st.food+f.f);p.st.joy=clamp(p.st.joy+f.j);p.st.energy=clamp(p.st.energy+(f.e||0));care();save();render();hearts(2)},700)},500)};
+      setTimeout(()=>{eating=false;if(!p.poopDue)p.poopDue=Date.now()+(20+Math.random()*25)*60000;p.st.food=clamp(p.st.food+f.f);p.st.joy=clamp(p.st.joy+f.j);p.st.energy=clamp(p.st.energy+(f.e||0));care();save();render();hearts(2)},700)},500)};
 }
-function wash(){const p=P();let n=0;const iv=setInterval(()=>{floatFx(I.drop,30+Math.random()*40,40+Math.random()*30);beep(1000+Math.random()*600,.05);if(++n>9){clearInterval(iv);p.poops=[];p.st.clean=100;care();save();play('jump',1000);tune([700,900,1100])}},160)}
+function wash(){const p=P();let n=0;const iv=setInterval(()=>{floatFx(I.drop,30+Math.random()*40,40+Math.random()*30);beep(1000+Math.random()*600,.05);if(++n>9){clearInterval(iv);p.st.clean=100;if(p.poops.length)setTimeout(()=>bubbleSay(I.poop+'Plocka upp bajset också!'),1200);care();save();play('jump',1000);tune([700,900,1100])}},160)}
 function wear(){
   const p=P();let tab='hat';
   const draw=()=>{const W=WEAR[tab];modal(`<h2>Kläder</h2><div style="display:flex;gap:12px;align-items:center"><div style="width:130px;flex:none">${petSVG(p,{mood:'happy',anim:' '})}</div><p>Köp kläder för stjärnor. Stjärnor får du när du leker och när kompisar hälsar på. Du har <b>${S.stars}</b> stjärnor.</p></div><div class="row" style="margin:4px 0 12px">${SLOTS.map(k=>`<button class="big${k===tab?'':' alt'}" data-t="${k}" style="padding:10px 16px;font-size:19px;min-height:48px">${WEAR[k].t}</button>`).join('')}</div><div class="grid">${W.l.map((h,i)=>{const own=S.owned[tab].includes(i);const demo={stage:3,color:p.color,hat:0,neck:0,back:0,feet:0};demo[tab]=i;return `<button class="opt${(p[tab]|0)===i?' sel':''}" data-h="${i}" ${!own&&S.stars<h.c?'disabled':''}><span style="width:92px">${i?petSVG(demo,{anim:' '}):'<svg viewBox="0 0 40 40"><path d="M10 20h20" stroke="#ccc" stroke-width="4" stroke-linecap="round"/></svg>'}</span>${h.n}${own?'':`<small>${I.star}${h.c}</small>`}</button>`}).join('')}</div><div class="row"><button class="big" data-close>Klar</button></div>`)};
@@ -409,9 +421,10 @@ function visit(f){
 // ---- inställningar
 $('#gear').addEventListener('click',()=>{
   const p=P();
-  modal(`<h2>Inställningar</h2><p>Byt namn:</p><input type="text" id="rn" maxlength="12" value="${esc(p.name)}"><div class="row"><button class="big" id="svn">Spara namn</button><button class="big alt" id="snd">Ljud: ${S.sound?'på':'av'}</button><button class="big alt" id="msc">Musik: ${S.music?'på':'av'}</button></div><p style="margin-top:18px">För vuxna: håll inne knappen i 3 sekunder för att börja om med ett nytt ägg.</p><div class="row"><button class="big alt hold" id="rst"><i></i>Börja om</button><button class="big" data-close>Stäng</button></div><p style="font-size:15px;opacity:.7;margin-top:14px">${esc(p.name)} är ${Math.floor((Date.now()-p.born)/864e5)} dagar gammal och har fått omsorg ${p.care} gånger.${p.stage<3?` Nästa steg: minst ${GROW[p.stage+1].care} omsorger och ${GROW[p.stage+1].days} dagar gammal.`:''}</p>`);
+  modal(`<h2>Inställningar</h2><p>Byt namn:</p><input type="text" id="rn" maxlength="12" value="${esc(p.name)}"><div class="row"><button class="big" id="svn">Spara namn</button><button class="big alt" id="snd">Ljud: ${S.sound?'på':'av'}</button><button class="big alt" id="msc">Musik: ${S.music?'på':'av'}</button></div><p style="margin-top:18px">För vuxna:</p><div class="row"><button class="big alt" id="cdie">Kan dö: ${S.canDie!==false?'på':'av'}</button></div><p>Håll inne knappen i 3 sekunder för att börja om med ett nytt ägg.</p><div class="row"><button class="big alt hold" id="rst"><i></i>Börja om</button><button class="big" data-close>Stäng</button></div><p style="font-size:15px;opacity:.7;margin-top:14px">${esc(p.name)} är ${Math.floor((Date.now()-p.born)/864e5)} dagar gammal och har fått omsorg ${p.care} gånger.${p.stage<3?` Nästa steg: minst ${GROW[p.stage+1].care} omsorger och ${GROW[p.stage+1].days} dagar gammal.`:''}</p>`);
   $('#card').onclick=e=>{if(e.target.id==='svn'){const v=$('#rn').value.trim().toUpperCase().replace(/[^A-ZÅÄÖÉÜ0-9 -]/g,'');if(v){p.name=v;save();render();close()}}
     if(e.target.id==='snd'){S.sound=!S.sound;save();e.target.textContent='Ljud: '+(S.sound?'på':'av')}
+    if(e.target.id==='cdie'){S.canDie=S.canDie===false;save();e.target.textContent='Kan dö: '+(S.canDie!==false?'på':'av')}
     if(e.target.id==='msc'){toggleMusic();e.target.textContent='Musik: '+(S.music?'på':'av')}};
   const r=$('#rst'),bar=r.querySelector('i');let t;
   const stop=()=>{clearTimeout(t);bar.style.transition='none';bar.style.width='0'};
@@ -477,7 +490,7 @@ function snap(note,ms){ensureRoom();const p=P();S.album.push({t:Date.now(),note:
   if(S.album.length>40){const k=S.album.findIndex(a=>!a.ms);S.album.splice(k>=0?k:0,1)}save()}
 function flash(){const f=$('#flash');f.style.transition='none';f.style.opacity=.9;requestAnimationFrame(()=>{f.style.transition='opacity .5s';f.style.opacity=0});tone(1200,.05,'square',.05);setTimeout(()=>tone(900,.08,'square',.05),70)}
 function album(){ensureRoom();
-  const draw=()=>modal(`<h2>Fotoalbum</h2><p>Här sparas bilder när ${esc(P().name)} kläcks och växer. Du kan också ta egna foton.</p><div class="row" style="margin-bottom:10px"><button class="big" id="snap">Ta ett foto</button><button class="big alt" data-close>Stäng</button></div><div class="photos">${S.album.slice().reverse().map((a,k)=>`<div class="photo" style="transform:rotate(${(k%3-1)*2}deg)"><div class="pic">${petSVG(a.p,{mood:a.m==='sleep'?'ok':a.m,sleep:a.m==='sleep',anim:' '})}</div>${esc(a.note||a.p.name)}<small>${new Date(a.t).toLocaleDateString('sv-SE',{day:'numeric',month:'short',year:'numeric'})}</small></div>`).join('')||'<p>Inga bilder än.</p>'}</div>`);
+  const draw=()=>modal(`<h2>Fotoalbum</h2><p>Här sparas bilder när ${esc(P().name)} kläcks och växer. Du kan också ta egna foton.</p><div class="row" style="margin-bottom:10px"><button class="big" id="snap">Ta ett foto</button><button class="big alt" data-close>Stäng</button></div>${(S.memorial||[]).length?`<p><b>Till minne av:</b> ${S.memorial.map(m=>`${esc(m.name)} (${m.days} ${m.days===1?'dag':'dagar'})`).join(', ')}</p>`:''}<div class="photos">${S.album.slice().reverse().map((a,k)=>`<div class="photo" style="transform:rotate(${(k%3-1)*2}deg)"><div class="pic">${petSVG(a.p,{mood:a.m==='sleep'?'ok':a.m,sleep:a.m==='sleep',anim:' '})}</div>${esc(a.note||a.p.name)}<small>${new Date(a.t).toLocaleDateString('sv-SE',{day:'numeric',month:'short',year:'numeric'})}</small></div>`).join('')||'<p>Inga bilder än.</p>'}</div>`);
   draw();$('#card').onclick=e=>{if(e.target.id==='snap'){close();flash();snap('');setTimeout(()=>{album()},600)}}}
 // ---- daglig överraskning
 const GIFTBOX='<svg viewBox="0 0 80 80"><rect x="8" y="30" width="64" height="46" rx="5" fill="#ff6b57"/><rect x="4" y="22" width="72" height="14" rx="4" fill="#ff8f7a"/><rect x="34" y="22" width="12" height="54" fill="#ffd34d"/><path d="M40 22c-10-14-24-12-20-2 3 6 14 4 20 2zM40 22c10-14 24-12 20-2-3 6-14 4-20 2z" fill="#ffd34d"/></svg>';
@@ -562,6 +575,40 @@ function toggleMusic(){S.music=!S.music;if(S.music&&!S.sound)S.sound=true;save()
 $('#mus').addEventListener('click',toggleMusic);
 $('#giftbox').innerHTML=GIFTBOX;$('#giftbox').addEventListener('click',openDaily);
 document.addEventListener('pointerdown',()=>{if(S.music&&!musicT)music()},{once:true});
+// ---- sjukdom, ambulans och sjukhus
+const AMB='<svg viewBox="0 0 220 120"><rect x="10" y="30" width="140" height="66" rx="10" fill="#fff" stroke="#c9d3df" stroke-width="3"/><path d="M150 46h34l26 28v22H150z" fill="#fff" stroke="#c9d3df" stroke-width="3"/><path d="M158 52h24l18 20h-42z" fill="#bfe8ff"/><rect x="10" y="74" width="200" height="8" fill="#e8323c"/><path d="M70 44h14v14h14v14H84v14H70V72H56V58h14z" fill="#e8323c"/><rect x="60" y="18" width="26" height="14" rx="5" fill="#3d8bff" class="blink"/><circle cx="50" cy="98" r="15" fill="#333"/><circle cx="50" cy="98" r="6" fill="#bbb"/><circle cx="176" cy="98" r="15" fill="#333"/><circle cx="176" cy="98" r="6" fill="#bbb"/></svg>';
+let emergencyOn=false;
+function sickCheck(){const p=P();if(p.stage<1||p.dead||emergencyOn||visitor||$('#game').classList.contains('on'))return;if(p.inHospital){emergencyOn=true;hospital();return}if((p.health??100)<=0)emergency()}
+function emergency(){const p=P();emergencyOn=true;$('#card').onclick=null;close();
+  const recent=p.hospital&&Date.now()-p.hospital<3*864e5;
+  if(S.canDie!==false&&recent){die();return}
+  p.inHospital=1;p.sleep=false;save();render(true);
+  const a=document.createElement('div');a.className='amb';a.innerHTML=AMB;$('#room').appendChild(a);
+  const siren=setInterval(()=>{tone(880,.25,'square',.04);setTimeout(()=>tone(660,.25,'square',.04),280)},560);
+  bubbleSay(I.pill+'Ambulansen kommer!');
+  requestAnimationFrame(()=>requestAnimationFrame(()=>{a.style.left='40%'}));
+  setTimeout(()=>{$('#stage').style.visibility='hidden'},2000);
+  setTimeout(()=>{a.style.left='-60%'},2700);
+  setTimeout(()=>{clearInterval(siren);a.remove();hospital()},4500)}
+function hospital(){const p=P();$('#stage').style.visibility='hidden';
+  const spots=[[30,38],[64,34],[24,62],[70,62],[47,52]];const done=spots.map(()=>false);let med=false;
+  const draw=()=>{const all=done.every(x=>x);modal(`<h2>Sjukhuset</h2><p>${!all?`${esc(p.name)} är väldigt sjuk. Tryck på alla röda prickar och sätt plåster på dem.`:!med?'Bra! Ge nu medicinen.':`Doktorn säger: ${esc(p.name)} är frisk igen!`}</p>
+    <div style="position:relative;width:min(320px,80%);margin:6px auto;background:#eaf6ff;border-radius:20px;padding:10px">
+      <svg viewBox="0 0 200 60" style="position:absolute;left:0;right:0;bottom:6px;width:100%"><rect x="6" y="20" width="188" height="30" rx="8" fill="#fff" stroke="#c9d3df" stroke-width="3"/><rect x="6" y="44" width="10" height="16" fill="#8aa0b8"/><rect x="184" y="44" width="10" height="16" fill="#8aa0b8"/></svg>
+      <div style="position:relative">${petSVG(p,{mood:med?'happy':'sick',sleep:!all,anim:' '})}
+      ${spots.map(([x,y],i)=>`<button data-s="${i}" aria-label="Prick ${i+1}" style="position:absolute;left:${x}%;top:${y}%;width:16%;aspect-ratio:1;border:0;border-radius:50%;padding:0;cursor:pointer;background:${done[i]?'transparent':'#ff4f4f'};box-shadow:${done[i]?'none':'0 0 0 4px #ffffffaa'}">${done[i]?'<svg viewBox="0 0 40 40"><rect x="4" y="13" width="32" height="14" rx="6" fill="#f2c9a0" transform="rotate(-25 20 20)"/><rect x="14" y="14" width="12" height="12" rx="2" fill="#e8b88a" transform="rotate(-25 20 20)"/></svg>':''}</button>`).join('')}</div></div>
+    <div class="row">${all&&!med?`<button class="big" id="med" style="display:flex;gap:8px;align-items:center"><span style="width:32px;display:block">${I.pill}</span>Ge medicin</button>`:''}${med?'<button class="big" id="home">Åk hem!</button>':''}</div>`,true)};
+  draw();
+  $('#card').onclick=e=>{const s=e.target.closest('[data-s]');if(s&&!done[+s.dataset.s]){done[+s.dataset.s]=true;tone(600+done.filter(x=>x).length*100,.1,'triangle');draw();return}
+    if(e.target.closest('#med')){med=true;tune([523,659,784,1047]);draw();return}
+    if(e.target.closest('#home')){$('#card').onclick=null;p.inHospital=0;p.hospital=Date.now();p.health=70;p.st.food=Math.max(p.st.food,60);p.st.clean=100;p.st.energy=Math.max(p.st.energy,60);p.st.joy=Math.max(p.st.joy,50);p.poops=[];care();snap('Frisk efter sjukhuset',true);save();
+      $('#stage').style.visibility='';emergencyOn=false;render(true);hearts(5);
+      modal(`<h2>Välkommen hem, ${esc(p.name)}!</h2><p>Nu är den frisk, men fortfarande lite svag.${S.canDie!==false?' Ta väl hand om den! Om den blir lika sjuk igen inom 3 dagar klarar den sig inte.':''}</p><p>Ge mat, plocka upp bajs och låt den sova, så håller den sig frisk.</p><div class="row"><button class="big" data-close>Det lovar jag!</button></div>`)}}}
+function die(){const p=P();p.dead=1;S.memorial=S.memorial||[];if(!S.memorial.some(m=>m.born===p.born))S.memorial.push({name:p.name,color:p.color,born:p.born,t:Date.now(),days:Math.max(1,Math.round((Date.now()-(p.hatched||p.born))/864e5))});save();
+  $('#stage').style.visibility='hidden';[523,494,440,392].forEach((f,i)=>setTimeout(()=>tone(f,.6,'triangle',.07),i*500));
+  modal(`<h2>${esc(p.name)} har flugit upp till stjärnorna</h2><div style="position:relative;width:200px;margin:auto;opacity:.85"><svg viewBox="0 0 200 200" style="position:absolute;inset:0;width:100%;height:100%"><ellipse cx="100" cy="30" rx="44" ry="11" fill="none" stroke="#ffd34d" stroke-width="7"/></svg>${petSVG({...p,hat:0,back:2},{sleep:true,anim:' '})}</div><p>${esc(p.name)} blev för sjuk. Den kommer alltid att finnas kvar i fotoalbumet och lyser som en stjärna i fönstret.</p><p>Dina stjärnor, kläder, möbler och kompisar finns kvar.</p><div class="row"><button class="big" id="newegg">Kläck ett nytt ägg</button></div>`,true);
+  $('#card').onclick=e=>{if(e.target.closest('#newegg')){$('#card').onclick=null;S.pet=newPet();S.last=Date.now();emergencyOn=false;$('#stage').style.visibility='';close();save();render(true)}}}
+function poopNow(p){if(p.poops.length<4){p.poops.push(10+Math.random()*75);tone(160,.35,'sawtooth',.05,70);return true}return false}
 // ---- start
 ensureRoom();applyRoom();$('#mus').innerHTML=S.music?I.note:I.noteoff;
 if(!S.album.length&&P().stage>0)snap('Första bilden',true);
@@ -569,9 +616,9 @@ setInterval(checkDaily,3000);setInterval(dreamStar,15000);
 catchUp();
 if(!S.boost2){S.boost2=1;S.boost1=1;const p=P();if(p.stage>0){p.sleep=false;p.st.energy=100}save()}
 if(!S.boost1){S.boost1=1;const p=P();if(p.stage>0){p.sleep=false;p.st.energy=100;for(const k of ['food','joy','clean'])p.st[k]=Math.max(p.st[k],70)}save()}
-render(true);checkDaily();
+render(true);checkDaily();setTimeout(sickCheck,800);
 if(P().stage===0&&P().taps>=6)hatchDialog();
-setInterval(()=>{if(!visitor){catchUp();render()}},2000);
+setInterval(()=>{if(!visitor){catchUp();render();sickCheck()}},2000);
 setInterval(()=>{if(!visitor&&!$('#dlg').classList.contains('open'))grow()},60000);
 setInterval(save,10000);
 document.addEventListener('visibilitychange',()=>{if(document.hidden)save();else{catchUp();render()}});
